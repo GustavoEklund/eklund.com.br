@@ -31,6 +31,8 @@ updates:
     cooldown:
       default-days: 7
       semver-major-days: 14
+      semver-minor-days: 7
+      semver-patch-days: 3
     commit-message:
       prefix: 'chore(deps)'
       prefix-development: 'chore(deps)'
@@ -40,3 +42,8 @@ updates:
     groups:
       tooling:
         patterns: ['*']
+    # Vitest has to be the version that Vite+ bundles (the override in pnpm-workspace.yaml), and Vite+ refuses to run
+    # beside another. They move by hand, together with vite-plus.
+    ignore:
+      - dependency-name: vitest
+      - dependency-name: '@vitest/*'

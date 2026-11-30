@@ -85,7 +85,7 @@ describe('tools/validate-html.mjs --only-static', () => {
       ).toStrictEqual({
         status: 1,
         stdout: [
-          '  other.html:3:7 warning: Attribute “aria-activedescendant” value should either refer to a descendant element, or refer to a descendant of an element referenced by attribute “aria-controls”, or be accompanied by attribute “aria-owns”.',
+          '  other.html:3:7 warning: Attribute “aria-activedescendant” value should either refer to a descendant element, or be accompanied by attribute “aria-owns” — or, on an element whose role is “combobox”, “searchbox”, or “textbox”, refer to a descendant of an element that supports “aria-activedescendant” and that attribute “aria-controls” refers to.',
           '    ad> <body><input type="text" aria-label="Other" aria-activedescendant="o1"><p id=',
           'FAIL other.html: 1 finding',
           '',
