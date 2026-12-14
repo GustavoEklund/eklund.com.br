@@ -8,6 +8,12 @@ overrides:
   # Stryker asks for minimatch 10, which has a denial-of-service advisory (GHSA-g3hv-75wg-m249); 11 keeps the same
   # minimatch and Minimatch exports.
   minimatch@>=7.0.0 <11.0.1: ^11.0.1
+  # Stryker's execa asks for a cross-spawn with command and argument injection advisories on Windows (GHSA-ghv9-86vm-4v8m,
+  # GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f); 7.1 keeps the same API.
+  cross-spawn@<7.1.1: ^7.1.2
+  # Miniflare and @vitest/browser ask for a ws with a memory exhaustion advisory (GHSA-37g9-w4hg-h9qr); the fixed minor is
+  # a drop-in.
+  ws@>=8.0.0 <8.23.0: ^8.23.0
 
 # Supply chain: a version is installed only when it has been public for two days, which is about how long the registry and the
 # community need to pull a compromised release (Dependabot waits longer, see .github/dependabot.yml). A package may not lose the
