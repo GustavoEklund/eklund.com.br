@@ -66,6 +66,7 @@ esatto
 esbuild
 etdjw
 etec
+execa
 extglob
 facebookexternalhit
 fatec
@@ -133,6 +134,7 @@ mediump
 mensageria
 microsservicos
 milhões
+miniflare
 minimatch
 mobi
 modelcontextprotocol
