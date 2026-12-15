@@ -111,35 +111,32 @@ function angularZoneUnpatchedAlternative(key) {
 }
 function getUntaintedPrototype(key) {
 	if (untaintedBasePrototype[key]) return untaintedBasePrototype[key];
-	const defaultObj = angularZoneUnpatchedAlternative(key) || globalThis[key];
-	const defaultPrototype = defaultObj.prototype;
+	const defaultPrototype = (angularZoneUnpatchedAlternative(key) || globalThis[key]).prototype;
 	const accessorNames = key in testableAccessors ? testableAccessors[key] : void 0;
 	const isUntaintedAccessors = Boolean(accessorNames && accessorNames.every((accessor) => Boolean(Object.getOwnPropertyDescriptor(defaultPrototype, accessor)?.get?.toString().includes("[native code]"))));
 	const methodNames = key in testableMethods ? testableMethods[key] : void 0;
 	const isUntaintedMethods = Boolean(methodNames && methodNames.every((method) => typeof defaultPrototype[method] === "function" && defaultPrototype[method]?.toString().includes("[native code]")));
 	if (isUntaintedAccessors && isUntaintedMethods) {
-		untaintedBasePrototype[key] = defaultObj.prototype;
-		return defaultObj.prototype;
+		untaintedBasePrototype[key] = defaultPrototype;
+		return defaultPrototype;
 	}
+	let iframeEl;
 	try {
-		const iframeEl = document.createElement("iframe");
+		iframeEl = document.createElement("iframe");
 		iframeEl.style.display = "none";
 		document.body.appendChild(iframeEl);
-		const win = iframeEl.contentWindow;
-		if (!win) return defaultObj.prototype;
-		const untaintedObject = win[key].prototype;
-		if (!untaintedObject) {
-			iframeEl.remove();
-			return defaultPrototype;
-		}
+		const untaintedObject = iframeEl.contentWindow[key].prototype;
+		if (!untaintedObject) throw new Error("no prototype on untainted constructor");
 		const ua = navigator.userAgent;
 		if (ua.includes("Safari") && !ua.includes("Chrome")) {
 			iframeEl.classList.add("rr-block");
 			iframeEl.setAttribute("__rrwebUntaintedMutationObserver", "");
-			untaintedBaseIframeCleanup[key] = () => iframeEl.remove();
+			untaintedBaseIframeCleanup[key] = () => iframeEl?.remove();
 		} else iframeEl.remove();
-		return untaintedBasePrototype[key] = untaintedObject;
+		untaintedBasePrototype[key] = untaintedObject;
+		return untaintedObject;
 	} catch {
+		iframeEl?.remove();
 		return defaultPrototype;
 	}
 }
@@ -903,7 +900,7 @@ function serializeElementNode(n, options) {
 			if (canvasDataURL !== blankCanvas.toDataURL(dataURLOptions.type, dataURLOptions.quality)) attributes.rr_dataURL = canvasDataURL;
 		}
 	}
-	if (tagName === "img" && inlineImages) {
+	if (tagName === "img" && inlineImages && !needBlock) {
 		if (!canvasService) {
 			canvasService = doc.createElement("canvas");
 			canvasCtx = canvasService.getContext("2d");
@@ -1203,56 +1200,6 @@ function snapshot(n, options) {
 		newlyAddedElement: false
 	});
 }
-// ../rrdom/src/document.ts
-/**
-* This is designed as an abstract class so it should never be instantiated.
-*/
-var BaseRRNode = class BaseRRNode {
-	parentElement = null;
-	parentNode = null;
-	ownerDocument;
-	firstChild = null;
-	lastChild = null;
-	previousSibling = null;
-	nextSibling = null;
-	ELEMENT_NODE = 1;
-	TEXT_NODE = 3;
-	nodeType;
-	nodeName;
-	RRNodeType;
-	constructor(..._args) {}
-	get childNodes() {
-		const childNodes = [];
-		let childIterator = this.firstChild;
-		while (childIterator) {
-			childNodes.push(childIterator);
-			childIterator = childIterator.nextSibling;
-		}
-		return childNodes;
-	}
-	contains(node) {
-		if (!(node instanceof BaseRRNode)) return false;
-		else if (node.ownerDocument !== this.ownerDocument) return false;
-		else if (node === this) return true;
-		while (node.parentNode) {
-			if (node.parentNode === this) return true;
-			node = node.parentNode;
-		}
-		return false;
-	}
-	appendChild(_newChild) {
-		throw new Error(`RRDomException: Failed to execute 'appendChild' on 'RRNode': This RRNode type does not support this method.`);
-	}
-	insertBefore(_newChild, _refChild) {
-		throw new Error(`RRDomException: Failed to execute 'insertBefore' on 'RRNode': This RRNode type does not support this method.`);
-	}
-	removeChild(_node) {
-		throw new Error(`RRDomException: Failed to execute 'removeChild' on 'RRNode': This RRNode type does not support this method.`);
-	}
-	toString() {
-		return "RRNode";
-	}
-};
 // ../rrweb/src/utils.ts
 function on(type, fn, target = document) {
 	const options = {
@@ -1398,13 +1345,12 @@ function isSerializedStylesheet(n, mirror) {
 }
 function hasShadowRoot(n) {
 	if (!n) return false;
-	if (n instanceof BaseRRNode && "shadowRoot" in n) return Boolean(n.shadowRoot);
+	if ("RRNodeType" in n && "shadowRoot" in n) return Boolean(n.shadowRoot);
 	return Boolean(src_default.shadowRoot(n));
 }
 var StyleSheetMirror = class {
 	id = 1;
 	styleIDMap = /* @__PURE__ */ new WeakMap();
-	idStyleMap = /* @__PURE__ */ new Map();
 	getId(stylesheet) {
 		return this.styleIDMap.get(stylesheet) ?? -1;
 	}
@@ -1420,15 +1366,10 @@ var StyleSheetMirror = class {
 		if (id === void 0) newId = this.id++;
 		else newId = id;
 		this.styleIDMap.set(stylesheet, newId);
-		this.idStyleMap.set(newId, stylesheet);
 		return newId;
-	}
-	getStyle(id) {
-		return this.idStyleMap.get(id) || null;
 	}
 	reset() {
 		this.styleIDMap = /* @__PURE__ */ new WeakMap();
-		this.idStyleMap = /* @__PURE__ */ new Map();
 		this.id = 1;
 	}
 	generateId() {
@@ -1518,7 +1459,6 @@ var MutationBuffer = class {
 	stylesheetManager;
 	shadowDomManager;
 	processedNodeManager;
-	unattachedDoc;
 	init(options) {
 		[
 			"mutationCb",
@@ -1796,13 +1736,8 @@ var MutationBuffer = class {
 				if (!ignoreAttribute(tagNameLower, attributeName, value)) {
 					item.attributes[attributeName] = transformAttribute(this.doc, tagNameLower, toLowerCase(attributeName), value);
 					if (attributeName === "style") {
-						if (!this.unattachedDoc) try {
-							this.unattachedDoc = document.implementation.createHTMLDocument();
-						} catch (e) {
-							this.unattachedDoc = this.doc;
-						}
-						const old = this.unattachedDoc.createElement("span");
-						if (m.oldValue) old.setAttribute("style", m.oldValue);
+						const old = this.doc.createElement("span");
+						if (m.oldValue) old.style.cssText = m.oldValue;
 						for (const pname of Array.from(target.style)) {
 							const newValue = target.style.getPropertyValue(pname);
 							const newPriority = target.style.getPropertyPriority(pname);

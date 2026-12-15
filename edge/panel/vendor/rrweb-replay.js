@@ -75,35 +75,32 @@ function angularZoneUnpatchedAlternative$2(key) {
 }
 function getUntaintedPrototype$2(key) {
 	if (untaintedBasePrototype$2[key]) return untaintedBasePrototype$2[key];
-	const defaultObj = angularZoneUnpatchedAlternative$2(key) || globalThis[key];
-	const defaultPrototype = defaultObj.prototype;
+	const defaultPrototype = (angularZoneUnpatchedAlternative$2(key) || globalThis[key]).prototype;
 	const accessorNames = key in testableAccessors$2 ? testableAccessors$2[key] : void 0;
 	const isUntaintedAccessors = Boolean(accessorNames && accessorNames.every((accessor) => Boolean(Object.getOwnPropertyDescriptor(defaultPrototype, accessor)?.get?.toString().includes("[native code]"))));
 	const methodNames = key in testableMethods$2 ? testableMethods$2[key] : void 0;
 	const isUntaintedMethods = Boolean(methodNames && methodNames.every((method) => typeof defaultPrototype[method] === "function" && defaultPrototype[method]?.toString().includes("[native code]")));
 	if (isUntaintedAccessors && isUntaintedMethods) {
-		untaintedBasePrototype$2[key] = defaultObj.prototype;
-		return defaultObj.prototype;
+		untaintedBasePrototype$2[key] = defaultPrototype;
+		return defaultPrototype;
 	}
+	let iframeEl;
 	try {
-		const iframeEl = document.createElement("iframe");
+		iframeEl = document.createElement("iframe");
 		iframeEl.style.display = "none";
 		document.body.appendChild(iframeEl);
-		const win = iframeEl.contentWindow;
-		if (!win) return defaultObj.prototype;
-		const untaintedObject = win[key].prototype;
-		if (!untaintedObject) {
-			iframeEl.remove();
-			return defaultPrototype;
-		}
+		const untaintedObject = iframeEl.contentWindow[key].prototype;
+		if (!untaintedObject) throw new Error("no prototype on untainted constructor");
 		const ua = navigator.userAgent;
 		if (ua.includes("Safari") && !ua.includes("Chrome")) {
 			iframeEl.classList.add("rr-block");
 			iframeEl.setAttribute("__rrwebUntaintedMutationObserver", "");
-			untaintedBaseIframeCleanup$2[key] = () => iframeEl.remove();
+			untaintedBaseIframeCleanup$2[key] = () => iframeEl?.remove();
 		} else iframeEl.remove();
-		return untaintedBasePrototype$2[key] = untaintedObject;
+		untaintedBasePrototype$2[key] = untaintedObject;
+		return untaintedObject;
 	} catch {
+		iframeEl?.remove();
 		return defaultPrototype;
 	}
 }
@@ -873,7 +870,7 @@ function serializeElementNode(n, options) {
 			if (canvasDataURL !== blankCanvas.toDataURL(dataURLOptions.type, dataURLOptions.quality)) attributes.rr_dataURL = canvasDataURL;
 		}
 	}
-	if (tagName === "img" && inlineImages) {
+	if (tagName === "img" && inlineImages && !needBlock) {
 		if (!canvasService) {
 			canvasService = doc.createElement("canvas");
 			canvasCtx = canvasService.getContext("2d");
@@ -5163,27 +5160,6 @@ function createSandboxedIframe(options) {
 	sandboxedRebuildDocuments.add(doc);
 	return iframe;
 }
-var __create = Object.create;
-var __defProp = Object.defineProperty;
-var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
-var __getOwnPropNames = Object.getOwnPropertyNames;
-var __getProtoOf = Object.getPrototypeOf;
-var __hasOwnProp = Object.prototype.hasOwnProperty;
-var __commonJSMin = (cb, mod) => () => (mod || (cb((mod = { exports: {} }).exports, mod, mod.exports), cb = null), mod.exports);
-var __copyProps = (to, from, except, desc) => {
-	if (from && typeof from === "object" || typeof from === "function") for (var keys = __getOwnPropNames(from), i = 0, n = keys.length, key; i < n; i++) {
-		key = keys[i];
-		if (!__hasOwnProp.call(to, key) && key !== except) __defProp(to, key, {
-			get: ((k) => from[k]).bind(null, key),
-			enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable
-		});
-	}
-	return to;
-};
-var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(isNodeMode || !mod || !mod.__esModule || !__hasOwnProp.call(mod, "default") ? __defProp(target, "default", {
-	value: mod,
-	enumerable: true
-}) : target, mod));
 var testableAccessors$1 = {
 	Node: [
 		"childNodes",
@@ -5220,35 +5196,32 @@ function angularZoneUnpatchedAlternative$1(key) {
 }
 function getUntaintedPrototype$1(key) {
 	if (untaintedBasePrototype$1[key]) return untaintedBasePrototype$1[key];
-	const defaultObj = angularZoneUnpatchedAlternative$1(key) || globalThis[key];
-	const defaultPrototype = defaultObj.prototype;
+	const defaultPrototype = (angularZoneUnpatchedAlternative$1(key) || globalThis[key]).prototype;
 	const accessorNames = key in testableAccessors$1 ? testableAccessors$1[key] : void 0;
 	const isUntaintedAccessors = Boolean(accessorNames && accessorNames.every((accessor) => Boolean(Object.getOwnPropertyDescriptor(defaultPrototype, accessor)?.get?.toString().includes("[native code]"))));
 	const methodNames = key in testableMethods$1 ? testableMethods$1[key] : void 0;
 	const isUntaintedMethods = Boolean(methodNames && methodNames.every((method) => typeof defaultPrototype[method] === "function" && defaultPrototype[method]?.toString().includes("[native code]")));
 	if (isUntaintedAccessors && isUntaintedMethods) {
-		untaintedBasePrototype$1[key] = defaultObj.prototype;
-		return defaultObj.prototype;
+		untaintedBasePrototype$1[key] = defaultPrototype;
+		return defaultPrototype;
 	}
+	let iframeEl;
 	try {
-		const iframeEl = document.createElement("iframe");
+		iframeEl = document.createElement("iframe");
 		iframeEl.style.display = "none";
 		document.body.appendChild(iframeEl);
-		const win = iframeEl.contentWindow;
-		if (!win) return defaultObj.prototype;
-		const untaintedObject = win[key].prototype;
-		if (!untaintedObject) {
-			iframeEl.remove();
-			return defaultPrototype;
-		}
+		const untaintedObject = iframeEl.contentWindow[key].prototype;
+		if (!untaintedObject) throw new Error("no prototype on untainted constructor");
 		const ua = navigator.userAgent;
 		if (ua.includes("Safari") && !ua.includes("Chrome")) {
 			iframeEl.classList.add("rr-block");
 			iframeEl.setAttribute("__rrwebUntaintedMutationObserver", "");
-			untaintedBaseIframeCleanup$1[key] = () => iframeEl.remove();
+			untaintedBaseIframeCleanup$1[key] = () => iframeEl?.remove();
 		} else iframeEl.remove();
-		return untaintedBasePrototype$1[key] = untaintedObject;
+		untaintedBasePrototype$1[key] = untaintedObject;
+		return untaintedObject;
 	} catch {
+		iframeEl?.remove();
 		return defaultPrototype;
 	}
 }
@@ -5382,6 +5355,3057 @@ var src_default$1 = {
 	mutationObserverCtor: mutationObserverCtor$1,
 	patch: patch$1
 };
+function on(type, fn, target = document) {
+	const options = {
+		capture: true,
+		passive: true
+	};
+	target.addEventListener(type, fn, options);
+	return () => target.removeEventListener(type, fn, options);
+}
+var DEPARTED_MIRROR_ACCESS_WARNING = "Please stop import mirror directly. Instead of that,\r\nnow you can use replayer.getMirror() to access the mirror instance of a replayer,\r\nor you can use record.mirror to access the mirror instance during recording.";
+/** @deprecated */
+var _mirror = {
+	map: {},
+	getId() {
+		console.error(DEPARTED_MIRROR_ACCESS_WARNING);
+		return -1;
+	},
+	getNode() {
+		console.error(DEPARTED_MIRROR_ACCESS_WARNING);
+		return null;
+	},
+	removeNodeFromMap() {
+		console.error(DEPARTED_MIRROR_ACCESS_WARNING);
+	},
+	has() {
+		console.error(DEPARTED_MIRROR_ACCESS_WARNING);
+		return false;
+	},
+	reset() {
+		console.error(DEPARTED_MIRROR_ACCESS_WARNING);
+	}
+};
+if (typeof window !== "undefined" && window.Proxy && window.Reflect) _mirror = new Proxy(_mirror, { get(target, prop, receiver) {
+	if (prop === "map") console.error(DEPARTED_MIRROR_ACCESS_WARNING);
+	return Reflect.get(target, prop, receiver);
+} });
+function throttle(func, wait, options = {}) {
+	let timeout = null;
+	let previous = 0;
+	return function(...args) {
+		const now = Date.now();
+		if (!previous && options.leading === false) previous = now;
+		const remaining = wait - (now - previous);
+		const context = this;
+		if (remaining <= 0 || remaining > wait) {
+			if (timeout) {
+				clearTimeout(timeout);
+				timeout = null;
+			}
+			previous = now;
+			func.apply(context, args);
+		} else if (!timeout && options.trailing !== false) timeout = setTimeout(() => {
+			previous = options.leading === false ? 0 : Date.now();
+			timeout = null;
+			func.apply(context, args);
+		}, remaining);
+	};
+}
+function hookSetter(target, key, d, isRevoked, win = window) {
+	const original = win.Object.getOwnPropertyDescriptor(target, key);
+	win.Object.defineProperty(target, key, isRevoked ? d : { set(value) {
+		setTimeout(() => {
+			d.set.call(this, value);
+		}, 0);
+		if (original && original.set) original.set.call(this, value);
+	} });
+	return () => hookSetter(target, key, original || {}, true);
+}
+function getWindowScroll(win) {
+	const doc = win.document;
+	return {
+		left: doc.scrollingElement ? doc.scrollingElement.scrollLeft : win.pageXOffset !== void 0 ? win.pageXOffset : doc.documentElement.scrollLeft || doc?.body && src_default$1.parentElement(doc.body)?.scrollLeft || doc?.body?.scrollLeft || 0,
+		top: doc.scrollingElement ? doc.scrollingElement.scrollTop : win.pageYOffset !== void 0 ? win.pageYOffset : doc?.documentElement.scrollTop || doc?.body && src_default$1.parentElement(doc.body)?.scrollTop || doc?.body?.scrollTop || 0
+	};
+}
+function getWindowHeight() {
+	return window.innerHeight || document.documentElement && document.documentElement.clientHeight || document.body && document.body.clientHeight;
+}
+function getWindowWidth() {
+	return window.innerWidth || document.documentElement && document.documentElement.clientWidth || document.body && document.body.clientWidth;
+}
+/**
+* Returns the given node as an HTMLElement if it is one, otherwise the parent node as an HTMLElement
+* @param node - node to check
+* @returns HTMLElement or null
+*/
+function closestElementOfNode(node) {
+	if (!node) return null;
+	return node.nodeType === node.ELEMENT_NODE ? node : src_default$1.parentElement(node);
+}
+/**
+* Checks if the given element set to be blocked by rrweb
+* @param node - node to check
+* @param blockClass - class name to check
+* @param blockSelector - css selectors to check
+* @param checkAncestors - whether to search through parent nodes for the block class
+* @returns true/false if the node was blocked or not
+*/
+function isBlocked(node, blockClass, blockSelector, checkAncestors) {
+	if (!node) return false;
+	const el = closestElementOfNode(node);
+	if (!el) return false;
+	try {
+		if (typeof blockClass === "string") {
+			if (el.classList.contains(blockClass)) return true;
+			if (checkAncestors && el.closest("." + blockClass) !== null) return true;
+		} else if (classMatchesRegex(el, blockClass, checkAncestors)) return true;
+	} catch (e) {}
+	if (blockSelector) {
+		if (el.matches(blockSelector)) return true;
+		if (checkAncestors && el.closest(blockSelector) !== null) return true;
+	}
+	return false;
+}
+function isSerialized(n, mirror) {
+	return mirror.getId(n) !== -1;
+}
+function isIgnored(n, mirror, slimDOMOptions) {
+	if (n.tagName === "TITLE" && slimDOMOptions.headTitleMutations) return true;
+	return mirror.getId(n) === -2;
+}
+function isAncestorRemoved(target, mirror) {
+	if (isShadowRoot(target)) return false;
+	const id = mirror.getId(target);
+	if (!mirror.has(id)) return true;
+	const parent = src_default$1.parentNode(target);
+	if (parent && parent.nodeType === target.DOCUMENT_NODE) return false;
+	if (!parent) return true;
+	return isAncestorRemoved(parent, mirror);
+}
+function legacy_isTouchEvent(event) {
+	return Boolean(event.changedTouches);
+}
+function polyfill(win = window) {
+	if ("NodeList" in win && !win.NodeList.prototype.forEach) win.NodeList.prototype.forEach = Array.prototype.forEach;
+	if ("DOMTokenList" in win && !win.DOMTokenList.prototype.forEach) win.DOMTokenList.prototype.forEach = Array.prototype.forEach;
+}
+function queueToResolveTrees(queue) {
+	const queueNodeMap = {};
+	const putIntoMap = (m, parent) => {
+		const nodeInTree = {
+			value: m,
+			parent,
+			children: []
+		};
+		queueNodeMap[m.node.id] = nodeInTree;
+		return nodeInTree;
+	};
+	const queueNodeTrees = [];
+	for (const mutation of queue) {
+		const { nextId, parentId } = mutation;
+		if (nextId && nextId in queueNodeMap) {
+			const nextInTree = queueNodeMap[nextId];
+			if (nextInTree.parent) {
+				const idx = nextInTree.parent.children.indexOf(nextInTree);
+				nextInTree.parent.children.splice(idx, 0, putIntoMap(mutation, nextInTree.parent));
+			} else {
+				const idx = queueNodeTrees.indexOf(nextInTree);
+				queueNodeTrees.splice(idx, 0, putIntoMap(mutation, null));
+			}
+			continue;
+		}
+		if (parentId in queueNodeMap) {
+			const parentInTree = queueNodeMap[parentId];
+			parentInTree.children.push(putIntoMap(mutation, parentInTree));
+			continue;
+		}
+		queueNodeTrees.push(putIntoMap(mutation, null));
+	}
+	return queueNodeTrees;
+}
+function iterateResolveTree(tree, cb) {
+	cb(tree.value);
+	/**
+	* The resolve tree was designed to reflect the DOM layout,
+	* but we need append next sibling first, so we do a reverse
+	* loop here.
+	*/
+	for (let i = tree.children.length - 1; i >= 0; i--) iterateResolveTree(tree.children[i], cb);
+}
+function isSerializedIframe(n, mirror) {
+	return Boolean(n.nodeName === "IFRAME" && mirror.getMeta(n));
+}
+function isSerializedStylesheet(n, mirror) {
+	return Boolean(n.nodeName === "LINK" && n.nodeType === n.ELEMENT_NODE && n.getAttribute && n.getAttribute("rel") === "stylesheet" && mirror.getMeta(n));
+}
+function getBaseDimension(node, rootIframe) {
+	const frameElement = node.ownerDocument?.defaultView?.frameElement;
+	if (!frameElement || frameElement === rootIframe) return {
+		x: 0,
+		y: 0,
+		relativeScale: 1,
+		absoluteScale: 1
+	};
+	const frameDimension = frameElement.getBoundingClientRect();
+	const frameBaseDimension = getBaseDimension(frameElement, rootIframe);
+	const relativeScale = frameDimension.height / frameElement.clientHeight;
+	return {
+		x: frameDimension.x * frameBaseDimension.relativeScale + frameBaseDimension.x,
+		y: frameDimension.y * frameBaseDimension.relativeScale + frameBaseDimension.y,
+		relativeScale,
+		absoluteScale: frameBaseDimension.absoluteScale * relativeScale
+	};
+}
+function hasShadowRoot(n) {
+	if (!n) return false;
+	if ("RRNodeType" in n && "shadowRoot" in n) return Boolean(n.shadowRoot);
+	return Boolean(src_default$1.shadowRoot(n));
+}
+/**
+* Traverses a CSSRuleList to find a nested rule at the given position.
+*
+* Returns null instead of throwing if the rule doesn't exist. This is important
+* because during replay:
+* - StyleDeclaration events may reference rules added dynamically that don't
+*   exist yet due to timing/ordering issues
+* - StyleSheetRule events that create rules may not have been processed yet
+* - Constructed/adopted stylesheets may not be fully synchronized
+*
+* @param rules - The CSSRuleList to traverse
+* @param position - Array of indices, e.g., [0, 1, 0] for rules[0].cssRules[1].cssRules[0]
+* @returns The nested rule, or null if not found
+*/
+function getNestedRule(rules, position) {
+	const rule = rules?.[position[0]];
+	if (!rule) return null;
+	if (position.length === 1) return rule;
+	else return getNestedRule(rule.cssRules, position.slice(1));
+}
+function getPositionsAndIndex(nestedIndex) {
+	const positions = [...nestedIndex];
+	return {
+		positions,
+		index: positions.pop()
+	};
+}
+/**
+* Returns the latest mutation in the queue for each node.
+* @param mutations - mutations The text mutations to filter.
+* @returns The filtered text mutations.
+*/
+function uniqueTextMutations(mutations) {
+	const idSet = /* @__PURE__ */ new Set();
+	const uniqueMutations = [];
+	for (let i = mutations.length; i--;) {
+		const mutation = mutations[i];
+		if (!idSet.has(mutation.id)) {
+			uniqueMutations.push(mutation);
+			idSet.add(mutation.id);
+		}
+	}
+	return uniqueMutations;
+}
+var StyleSheetMirror = class {
+	id = 1;
+	styleIDMap = /* @__PURE__ */ new WeakMap();
+	getId(stylesheet) {
+		return this.styleIDMap.get(stylesheet) ?? -1;
+	}
+	has(stylesheet) {
+		return this.styleIDMap.has(stylesheet);
+	}
+	/**
+	* @returns If the stylesheet is in the mirror, returns the id of the stylesheet. If not, return the new assigned id.
+	*/
+	add(stylesheet, id) {
+		if (this.has(stylesheet)) return this.getId(stylesheet);
+		let newId;
+		if (id === void 0) newId = this.id++;
+		else newId = id;
+		this.styleIDMap.set(stylesheet, newId);
+		return newId;
+	}
+	reset() {
+		this.styleIDMap = /* @__PURE__ */ new WeakMap();
+		this.id = 1;
+	}
+	generateId() {
+		return this.id++;
+	}
+};
+/**
+* Get the direct shadow host of a node in shadow dom. Returns null if it is not in a shadow dom.
+*/
+function getShadowHost(n) {
+	let shadowHost = null;
+	if ("getRootNode" in n && src_default$1.getRootNode(n)?.nodeType === Node.DOCUMENT_FRAGMENT_NODE && src_default$1.host(src_default$1.getRootNode(n))) shadowHost = src_default$1.host(src_default$1.getRootNode(n));
+	return shadowHost;
+}
+/**
+* Get the root shadow host of a node in nested shadow doms. Returns the node itself if it is not in a shadow dom.
+*/
+function getRootShadowHost(n) {
+	let rootShadowHost = n;
+	let shadowHost;
+	while (shadowHost = getShadowHost(rootShadowHost)) rootShadowHost = shadowHost;
+	return rootShadowHost;
+}
+function shadowHostInDom(n) {
+	const doc = src_default$1.ownerDocument(n);
+	if (!doc) return false;
+	const shadowHost = getRootShadowHost(n);
+	return src_default$1.contains(doc, shadowHost);
+}
+function inDom(n) {
+	const doc = src_default$1.ownerDocument(n);
+	if (!doc) return false;
+	return src_default$1.contains(doc, n) || shadowHostInDom(n);
+}
+var EventType = /* @__PURE__ */ function(EventType) {
+	EventType[EventType["DomContentLoaded"] = 0] = "DomContentLoaded";
+	EventType[EventType["Load"] = 1] = "Load";
+	EventType[EventType["FullSnapshot"] = 2] = "FullSnapshot";
+	EventType[EventType["IncrementalSnapshot"] = 3] = "IncrementalSnapshot";
+	EventType[EventType["Meta"] = 4] = "Meta";
+	EventType[EventType["Custom"] = 5] = "Custom";
+	EventType[EventType["Plugin"] = 6] = "Plugin";
+	EventType[EventType["Asset"] = 7] = "Asset";
+	EventType[EventType["Annotation"] = 8] = "Annotation";
+	return EventType;
+}({});
+var IncrementalSource = /* @__PURE__ */ function(IncrementalSource) {
+	IncrementalSource[IncrementalSource["Mutation"] = 0] = "Mutation";
+	IncrementalSource[IncrementalSource["MouseMove"] = 1] = "MouseMove";
+	IncrementalSource[IncrementalSource["MouseInteraction"] = 2] = "MouseInteraction";
+	IncrementalSource[IncrementalSource["Scroll"] = 3] = "Scroll";
+	IncrementalSource[IncrementalSource["ViewportResize"] = 4] = "ViewportResize";
+	IncrementalSource[IncrementalSource["Input"] = 5] = "Input";
+	IncrementalSource[IncrementalSource["TouchMove"] = 6] = "TouchMove";
+	IncrementalSource[IncrementalSource["MediaInteraction"] = 7] = "MediaInteraction";
+	IncrementalSource[IncrementalSource["StyleSheetRule"] = 8] = "StyleSheetRule";
+	IncrementalSource[IncrementalSource["CanvasMutation"] = 9] = "CanvasMutation";
+	IncrementalSource[IncrementalSource["Font"] = 10] = "Font";
+	IncrementalSource[IncrementalSource["Log"] = 11] = "Log";
+	IncrementalSource[IncrementalSource["Drag"] = 12] = "Drag";
+	IncrementalSource[IncrementalSource["StyleDeclaration"] = 13] = "StyleDeclaration";
+	IncrementalSource[IncrementalSource["Selection"] = 14] = "Selection";
+	IncrementalSource[IncrementalSource["AdoptedStyleSheet"] = 15] = "AdoptedStyleSheet";
+	IncrementalSource[IncrementalSource["CustomElement"] = 16] = "CustomElement";
+	return IncrementalSource;
+}({});
+var MouseInteractions = /* @__PURE__ */ function(MouseInteractions) {
+	MouseInteractions[MouseInteractions["MouseUp"] = 0] = "MouseUp";
+	MouseInteractions[MouseInteractions["MouseDown"] = 1] = "MouseDown";
+	MouseInteractions[MouseInteractions["Click"] = 2] = "Click";
+	MouseInteractions[MouseInteractions["ContextMenu"] = 3] = "ContextMenu";
+	MouseInteractions[MouseInteractions["DblClick"] = 4] = "DblClick";
+	MouseInteractions[MouseInteractions["Focus"] = 5] = "Focus";
+	MouseInteractions[MouseInteractions["Blur"] = 6] = "Blur";
+	MouseInteractions[MouseInteractions["TouchStart"] = 7] = "TouchStart";
+	MouseInteractions[MouseInteractions["TouchMove_Departed"] = 8] = "TouchMove_Departed";
+	MouseInteractions[MouseInteractions["TouchEnd"] = 9] = "TouchEnd";
+	MouseInteractions[MouseInteractions["TouchCancel"] = 10] = "TouchCancel";
+	return MouseInteractions;
+}({});
+var PointerTypes = /* @__PURE__ */ function(PointerTypes) {
+	PointerTypes[PointerTypes["Mouse"] = 0] = "Mouse";
+	PointerTypes[PointerTypes["Pen"] = 1] = "Pen";
+	PointerTypes[PointerTypes["Touch"] = 2] = "Touch";
+	return PointerTypes;
+}({});
+var CanvasContext = /* @__PURE__ */ function(CanvasContext) {
+	CanvasContext[CanvasContext["2D"] = 0] = "2D";
+	CanvasContext[CanvasContext["WebGL"] = 1] = "WebGL";
+	CanvasContext[CanvasContext["WebGL2"] = 2] = "WebGL2";
+	return CanvasContext;
+}({});
+var MediaInteractions = /* @__PURE__ */ function(MediaInteractions) {
+	MediaInteractions[MediaInteractions["Play"] = 0] = "Play";
+	MediaInteractions[MediaInteractions["Pause"] = 1] = "Pause";
+	MediaInteractions[MediaInteractions["Seeked"] = 2] = "Seeked";
+	MediaInteractions[MediaInteractions["VolumeChange"] = 3] = "VolumeChange";
+	MediaInteractions[MediaInteractions["RateChange"] = 4] = "RateChange";
+	return MediaInteractions;
+}({});
+var ReplayerEvents = /* @__PURE__ */ function(ReplayerEvents) {
+	ReplayerEvents["Start"] = "start";
+	ReplayerEvents["Pause"] = "pause";
+	/**
+	* @deprecated use Play instead
+	*/
+	ReplayerEvents["Resume"] = "resume";
+	ReplayerEvents["Resize"] = "resize";
+	ReplayerEvents["Finish"] = "finish";
+	ReplayerEvents["FullsnapshotRebuilded"] = "fullsnapshot-rebuilded";
+	ReplayerEvents["LoadStylesheetStart"] = "load-stylesheet-start";
+	ReplayerEvents["LoadStylesheetEnd"] = "load-stylesheet-end";
+	ReplayerEvents["SkipStart"] = "skip-start";
+	ReplayerEvents["SkipEnd"] = "skip-end";
+	ReplayerEvents["MouseInteraction"] = "mouse-interaction";
+	ReplayerEvents["EventCast"] = "event-cast";
+	ReplayerEvents["CustomEvent"] = "custom-event";
+	ReplayerEvents["Annotation"] = "annotation";
+	ReplayerEvents["Flush"] = "flush";
+	ReplayerEvents["StateChange"] = "state-change";
+	ReplayerEvents["PlayBack"] = "play-back";
+	ReplayerEvents["Destroy"] = "destroy";
+	ReplayerEvents["StallStart"] = "stall-start";
+	ReplayerEvents["StallEnd"] = "stall-end";
+	ReplayerEvents["EventsUpdated"] = "events-updated";
+	return ReplayerEvents;
+}({});
+var NodeType$2 = /* @__PURE__ */ function(NodeType) {
+	NodeType[NodeType["Document"] = 0] = "Document";
+	NodeType[NodeType["DocumentType"] = 1] = "DocumentType";
+	NodeType[NodeType["Element"] = 2] = "Element";
+	NodeType[NodeType["Text"] = 3] = "Text";
+	NodeType[NodeType["CDATA"] = 4] = "CDATA";
+	NodeType[NodeType["Comment"] = 5] = "Comment";
+	return NodeType;
+}({});
+var moveKey = (id, parentId) => `${id}@${parentId}`;
+/**
+* controls behaviour of a MutationObserver
+*/
+var MutationBuffer = class {
+	frozen = false;
+	locked = false;
+	texts = [];
+	attributes = [];
+	attributeMap = /* @__PURE__ */ new WeakMap();
+	removes = [];
+	mapRemoves = [];
+	movedMap = {};
+	/**
+	* the browser MutationObserver emits multiple mutations after
+	* a delay for performance reasons, making tracing added nodes hard
+	* in our `processMutations` callback function.
+	* For example, if we append an element el_1 into body, and then append
+	* another element el_2 into el_1, these two mutations may be passed to the
+	* callback function together when the two operations were done.
+	* Generally we need to trace child nodes of newly added nodes, but in this
+	* case if we count el_2 as el_1's child node in the first mutation record,
+	* then we will count el_2 again in the second mutation record which was
+	* duplicated.
+	* To avoid of duplicate counting added nodes, we use a Set to store
+	* added nodes and its child nodes during iterate mutation records. Then
+	* collect added nodes from the Set which have no duplicate copy. But
+	* this also causes newly added nodes will not be serialized with id ASAP,
+	* which means all the id related calculation should be lazy too.
+	*/
+	addedSet = /* @__PURE__ */ new Set();
+	movedSet = /* @__PURE__ */ new Set();
+	droppedSet = /* @__PURE__ */ new Set();
+	removesSubTreeCache = /* @__PURE__ */ new Set();
+	mutationCb;
+	blockClass;
+	blockSelector;
+	maskTextClass;
+	maskTextSelector;
+	inlineStylesheet;
+	maskInputOptions;
+	maskTextFn;
+	maskInputFn;
+	keepIframeSrcFn;
+	recordCanvas;
+	inlineImages;
+	slimDOMOptions;
+	dataURLOptions;
+	doc;
+	mirror;
+	iframeManager;
+	stylesheetManager;
+	shadowDomManager;
+	processedNodeManager;
+	init(options) {
+		[
+			"mutationCb",
+			"blockClass",
+			"blockSelector",
+			"maskTextClass",
+			"maskTextSelector",
+			"inlineStylesheet",
+			"maskInputOptions",
+			"maskTextFn",
+			"maskInputFn",
+			"keepIframeSrcFn",
+			"recordCanvas",
+			"inlineImages",
+			"slimDOMOptions",
+			"dataURLOptions",
+			"doc",
+			"mirror",
+			"iframeManager",
+			"stylesheetManager",
+			"shadowDomManager",
+			"processedNodeManager"
+		].forEach((key) => {
+			this[key] = options[key];
+		});
+	}
+	freeze() {
+		this.frozen = true;
+	}
+	unfreeze() {
+		this.frozen = false;
+		this.emit();
+	}
+	isFrozen() {
+		return this.frozen;
+	}
+	lock() {
+		this.locked = true;
+	}
+	unlock() {
+		this.locked = false;
+		this.emit();
+	}
+	processMutations = (mutations) => {
+		mutations.forEach(this.processMutation);
+		this.emit();
+	};
+	emit = () => {
+		if (this.frozen || this.locked) return;
+		const adds = [];
+		const addedIds = /* @__PURE__ */ new Set();
+		while (this.mapRemoves.length) this.mirror.removeNodeFromMap(this.mapRemoves.shift());
+		for (const n of this.movedSet) {
+			const parentNode = src_default$1.parentNode(n);
+			if (this.removesSubTreeCache.has(parentNode) && !this.movedSet.has(parentNode)) continue;
+			this.addedSet.add(n);
+		}
+		let n = null;
+		let parentNode = null;
+		let parentId = -1;
+		let nextSibling = null;
+		let ancestorBad = false;
+		const missingParents = /* @__PURE__ */ new Set();
+		const iter = this.addedSet.values();
+		let curr = iter.next();
+		while (this.addedSet.size) {
+			if (n !== null && this.addedSet.has(src_default$1.previousSibling(n))) {
+				nextSibling = n;
+				n = src_default$1.previousSibling(n);
+			} else {
+				if (!this.addedSet.has(curr.value)) curr = iter.next();
+				n = curr.value;
+				while (true) {
+					parentNode = src_default$1.parentNode(n);
+					if (this.addedSet.has(parentNode)) {
+						n = parentNode;
+						continue;
+					}
+					break;
+				}
+				if (missingParents.has(parentNode)) parentNode = null;
+				else if (parentNode) {
+					if (!inDom(parentNode)) ancestorBad = true;
+					else {
+						ancestorBad = isSelfOrAncestorInSet(this.droppedSet, parentNode) || this.removesSubTreeCache.has(parentNode);
+						if (ancestorBad && isSelfOrAncestorInSet(this.movedSet, n)) ancestorBad = false;
+					}
+					if (this.addedSet.has(src_default$1.lastChild(parentNode))) {
+						n = src_default$1.lastChild(parentNode);
+						nextSibling = null;
+					} else while (true) {
+						nextSibling = src_default$1.nextSibling(n);
+						if (this.addedSet.has(nextSibling)) {
+							n = nextSibling;
+							continue;
+						}
+						break;
+					}
+					parentId = isShadowRoot(parentNode) ? this.mirror.getId(getShadowHost(n)) : this.mirror.getId(parentNode);
+					if (parentId === -1 && parentNode.nodeType === Node.DOCUMENT_FRAGMENT_NODE) {
+						const shadowHost = src_default$1.host(parentNode);
+						parentId = this.mirror.getId(shadowHost);
+					}
+				}
+			}
+			this.addedSet.delete(n);
+			if (!parentNode || parentId === -1) {
+				missingParents.add(n);
+				continue;
+			} else if (ancestorBad) {
+				this.droppedSet.add(n);
+				continue;
+			}
+			let cssCaptured = false;
+			if (n.nodeType === Node.TEXT_NODE) {
+				const parentTag = parentNode.tagName;
+				if (parentTag === "TEXTAREA") continue;
+				else if (parentTag === "STYLE" && addedIds.has(parentId)) cssCaptured = true;
+			}
+			let nextId = nextSibling ? this.mirror.getId(nextSibling) : null;
+			while (nextId === -2) {
+				nextSibling = nextSibling && src_default$1.nextSibling(nextSibling);
+				nextId = nextSibling && this.mirror.getId(nextSibling);
+			}
+			if (nextId === -1) {
+				console.warn("Couldn't record new node. Couldn't find mirror id for nextSibling:", nextSibling);
+				n = null;
+				continue;
+			}
+			const sn = serializeNodeWithId(n, {
+				doc: this.doc,
+				mirror: this.mirror,
+				blockClass: this.blockClass,
+				blockSelector: this.blockSelector,
+				maskTextClass: this.maskTextClass,
+				maskTextSelector: this.maskTextSelector,
+				skipChild: true,
+				newlyAddedElement: true,
+				inlineStylesheet: this.inlineStylesheet,
+				maskInputOptions: this.maskInputOptions,
+				maskTextFn: this.maskTextFn,
+				maskInputFn: this.maskInputFn,
+				slimDOMOptions: this.slimDOMOptions,
+				dataURLOptions: this.dataURLOptions,
+				recordCanvas: this.recordCanvas,
+				inlineImages: this.inlineImages,
+				onSerialize: (currentN) => {
+					if (isSerializedIframe(currentN, this.mirror)) this.iframeManager.addIframe(currentN);
+					if (isSerializedStylesheet(currentN, this.mirror)) this.stylesheetManager.trackLinkElement(currentN);
+					if (hasShadowRoot(n)) this.shadowDomManager.addShadowRoot(src_default$1.shadowRoot(n), this.doc);
+				},
+				onIframeLoad: (iframe, childSn) => {
+					this.iframeManager.attachIframe(iframe, childSn);
+					this.shadowDomManager.observeAttachShadow(iframe);
+				},
+				onStylesheetLoad: (link, childSn) => {
+					this.stylesheetManager.attachLinkElement(link, childSn);
+				},
+				cssCaptured
+			});
+			if (sn) {
+				adds.push({
+					parentId,
+					nextId,
+					node: sn
+				});
+				addedIds.add(sn.id);
+			}
+		}
+		const payload = {
+			texts: this.texts.map((text) => {
+				const n = text.node;
+				const parent = src_default$1.parentNode(n);
+				if (parent && parent.tagName === "TEXTAREA") this.genTextAreaValueMutation(parent);
+				return {
+					id: this.mirror.getId(n),
+					value: text.value
+				};
+			}).filter((text) => !addedIds.has(text.id)).filter((text) => this.mirror.has(text.id)),
+			attributes: this.attributes.map((attribute) => {
+				const { attributes } = attribute;
+				if (typeof attributes.style === "string") {
+					const diffAsStr = JSON.stringify(attribute.styleDiff);
+					const unchangedAsStr = JSON.stringify(attribute._unchangedStyles);
+					if (diffAsStr.length < attributes.style.length) {
+						if ((diffAsStr + unchangedAsStr).split("var(").length === attributes.style.split("var(").length) attributes.style = attribute.styleDiff;
+					}
+				}
+				return {
+					id: this.mirror.getId(attribute.node),
+					attributes
+				};
+			}).filter((attribute) => !addedIds.has(attribute.id)).filter((attribute) => this.mirror.has(attribute.id)),
+			removes: this.removes,
+			adds
+		};
+		if (!payload.texts.length && !payload.attributes.length && !payload.removes.length && !payload.adds.length) return;
+		this.texts = [];
+		this.attributes = [];
+		this.attributeMap = /* @__PURE__ */ new WeakMap();
+		this.removes = [];
+		this.addedSet = /* @__PURE__ */ new Set();
+		this.movedSet = /* @__PURE__ */ new Set();
+		this.droppedSet = /* @__PURE__ */ new Set();
+		this.removesSubTreeCache = /* @__PURE__ */ new Set();
+		this.movedMap = {};
+		this.mutationCb(payload);
+	};
+	genTextAreaValueMutation = (textarea) => {
+		let item = this.attributeMap.get(textarea);
+		if (!item) {
+			item = {
+				node: textarea,
+				attributes: {},
+				styleDiff: {},
+				_unchangedStyles: {}
+			};
+			this.attributes.push(item);
+			this.attributeMap.set(textarea, item);
+		}
+		const value = Array.from(src_default$1.childNodes(textarea), (cn) => src_default$1.textContent(cn) || "").join("");
+		item.attributes.value = maskInputValue({
+			element: textarea,
+			maskInputOptions: this.maskInputOptions,
+			tagName: textarea.tagName,
+			type: getInputType(textarea),
+			value,
+			maskInputFn: this.maskInputFn
+		});
+	};
+	processMutation = (m) => {
+		if (isIgnored(m.target, this.mirror, this.slimDOMOptions)) return;
+		switch (m.type) {
+			case "characterData": {
+				const value = src_default$1.textContent(m.target);
+				if (!isBlocked(m.target, this.blockClass, this.blockSelector, false) && value !== m.oldValue) this.texts.push({
+					value: needMaskingText(m.target, this.maskTextClass, this.maskTextSelector, true) && value ? this.maskTextFn ? this.maskTextFn(value, closestElementOfNode(m.target)) : value.replace(/[\S]/g, "*") : value,
+					node: m.target
+				});
+				break;
+			}
+			case "attributes": {
+				const target = m.target;
+				const tagNameLower = toLowerCase(target.tagName);
+				let attributeName = m.attributeName;
+				let value = m.target.getAttribute(attributeName);
+				if (attributeName === "value") {
+					const type = getInputType(target);
+					value = maskInputValue({
+						element: target,
+						maskInputOptions: this.maskInputOptions,
+						tagName: target.tagName,
+						type,
+						value,
+						maskInputFn: this.maskInputFn
+					});
+				}
+				if (isBlocked(m.target, this.blockClass, this.blockSelector, false) || value === m.oldValue) return;
+				let item = this.attributeMap.get(m.target);
+				if (tagNameLower === "iframe" && attributeName === "src" && !this.keepIframeSrcFn(value)) {
+					if (!target.contentDocument) attributeName = "rr_src";
+					else return;
+				}
+				if (!item) {
+					item = {
+						node: m.target,
+						attributes: {},
+						styleDiff: {},
+						_unchangedStyles: {}
+					};
+					this.attributes.push(item);
+					this.attributeMap.set(m.target, item);
+				}
+				if (attributeName === "type" && tagNameLower === "input" && (m.oldValue || "").toLowerCase() === "password") target.setAttribute("data-rr-is-password", "true");
+				if (!ignoreAttribute(tagNameLower, attributeName, value)) {
+					item.attributes[attributeName] = transformAttribute(this.doc, tagNameLower, toLowerCase(attributeName), value);
+					if (attributeName === "style") {
+						const old = this.doc.createElement("span");
+						if (m.oldValue) old.style.cssText = m.oldValue;
+						for (const pname of Array.from(target.style)) {
+							const newValue = target.style.getPropertyValue(pname);
+							const newPriority = target.style.getPropertyPriority(pname);
+							if (newValue !== old.style.getPropertyValue(pname) || newPriority !== old.style.getPropertyPriority(pname)) {
+								if (newPriority === "") item.styleDiff[pname] = newValue;
+								else item.styleDiff[pname] = [newValue, newPriority];
+							} else item._unchangedStyles[pname] = [newValue, newPriority];
+						}
+						for (const pname of Array.from(old.style)) if (target.style.getPropertyValue(pname) === "") item.styleDiff[pname] = false;
+					} else if (attributeName === "open" && target.tagName === "DIALOG") {
+						if (target.matches("dialog:modal")) item.attributes["rr_open_mode"] = "modal";
+						else item.attributes["rr_open_mode"] = "non-modal";
+					}
+				}
+				break;
+			}
+			case "childList":
+				/**
+				* Parent is blocked, ignore all child mutations
+				*/
+				if (isBlocked(m.target, this.blockClass, this.blockSelector, true)) return;
+				if (m.target.tagName === "TEXTAREA") {
+					this.genTextAreaValueMutation(m.target);
+					return;
+				}
+				m.addedNodes.forEach((n) => this.genAdds(n, m.target));
+				m.removedNodes.forEach((n) => {
+					if (!inDom(n)) this.shadowDomManager.removeShadowRootsIn(n);
+					const nodeId = this.mirror.getId(n);
+					const parentId = isShadowRoot(m.target) ? this.mirror.getId(src_default$1.host(m.target)) : this.mirror.getId(m.target);
+					if (isBlocked(m.target, this.blockClass, this.blockSelector, false) || isIgnored(n, this.mirror, this.slimDOMOptions) || !isSerialized(n, this.mirror)) return;
+					if (this.addedSet.has(n)) {
+						deepDelete(this.addedSet, n);
+						this.droppedSet.add(n);
+					} else if (this.addedSet.has(m.target) && nodeId === -1) {} else if (isAncestorRemoved(m.target, this.mirror)) {} else if (this.movedSet.has(n) && this.movedMap[moveKey(nodeId, parentId)]) deepDelete(this.movedSet, n);
+					else {
+						this.removes.push({
+							parentId,
+							id: nodeId,
+							isShadow: isShadowRoot(m.target) && isNativeShadowDom(m.target) ? true : void 0
+						});
+						processRemoves(n, this.removesSubTreeCache);
+					}
+					this.mapRemoves.push(n);
+				});
+		}
+	};
+	/**
+	* Make sure you check if `n`'s parent is blocked before calling this function
+	* */
+	genAdds = (n, target) => {
+		if (this.processedNodeManager.inOtherBuffer(n, this)) return;
+		if (this.addedSet.has(n) || this.movedSet.has(n)) return;
+		if (this.mirror.hasNode(n)) {
+			if (isIgnored(n, this.mirror, this.slimDOMOptions)) return;
+			this.movedSet.add(n);
+			let targetId = null;
+			if (target && this.mirror.hasNode(target)) targetId = this.mirror.getId(target);
+			if (targetId && targetId !== -1) this.movedMap[moveKey(this.mirror.getId(n), targetId)] = true;
+		} else {
+			this.addedSet.add(n);
+			this.droppedSet.delete(n);
+		}
+		if (!isBlocked(n, this.blockClass, this.blockSelector, false)) {
+			src_default$1.childNodes(n).forEach((childN) => this.genAdds(childN));
+			if (hasShadowRoot(n)) src_default$1.childNodes(src_default$1.shadowRoot(n)).forEach((childN) => {
+				this.processedNodeManager.add(childN, this);
+				this.genAdds(childN, n);
+			});
+		}
+	};
+};
+/**
+* Some utils to handle the mutation observer DOM records.
+* It should be more clear to extend the native data structure
+* like Set and Map, but currently Typescript does not support
+* that.
+*/
+function deepDelete(addsSet, n) {
+	addsSet.delete(n);
+	src_default$1.childNodes(n).forEach((childN) => deepDelete(addsSet, childN));
+}
+function processRemoves(n, cache) {
+	const queue = [n];
+	while (queue.length) {
+		const next = queue.pop();
+		if (cache.has(next)) continue;
+		cache.add(next);
+		src_default$1.childNodes(next).forEach((n) => queue.push(n));
+	}
+}
+function isSelfOrAncestorInSet(set, n) {
+	if (set.size === 0) return false;
+	return _isSelfOrAncestorInSet(set, n);
+}
+function _isSelfOrAncestorInSet(set, n) {
+	if (set.has(n)) return true;
+	const parent = src_default$1.parentNode(n);
+	if (!parent) return false;
+	return _isSelfOrAncestorInSet(set, parent);
+}
+var errorHandler;
+function registerErrorHandler(handler) {
+	errorHandler = handler;
+}
+function unregisterErrorHandler() {
+	errorHandler = void 0;
+}
+/**
+* Wrap callbacks in a wrapper that allows to pass errors to a configured `errorHandler` method.
+*/
+var callbackWrapper = (cb) => {
+	if (!errorHandler) return cb;
+	const rrwebWrapped = ((...rest) => {
+		try {
+			return cb(...rest);
+		} catch (error) {
+			if (errorHandler && errorHandler(error) === true) return;
+			throw error;
+		}
+	});
+	return rrwebWrapped;
+};
+var mutationBuffers = /* @__PURE__ */ new Set();
+function getEventTarget(event) {
+	try {
+		if ("composedPath" in event) {
+			const path = event.composedPath();
+			if (path.length) return path[0];
+		} else if ("path" in event && event.path.length) return event.path[0];
+	} catch {}
+	return event && event.target;
+}
+function initMutationObserver(options, rootEl) {
+	const mutationBuffer = new MutationBuffer();
+	mutationBuffers.add(mutationBuffer);
+	mutationBuffer.init(options);
+	const [ObserverCtor, releaseObserverConstructor] = mutationObserverCtor$1();
+	const observer = new ObserverCtor(callbackWrapper(mutationBuffer.processMutations.bind(mutationBuffer)));
+	observer.observe(rootEl, {
+		attributes: true,
+		attributeOldValue: true,
+		characterData: true,
+		characterDataOldValue: true,
+		childList: true,
+		subtree: true
+	});
+	const stop = () => {
+		observer.disconnect();
+		mutationBuffers.delete(mutationBuffer);
+		releaseObserverConstructor();
+	};
+	return stop;
+}
+function initMoveObserver({ mousemoveCb, sampling, doc, mirror }) {
+	if (sampling.mousemove === false) return () => {};
+	const threshold = typeof sampling.mousemove === "number" ? sampling.mousemove : 50;
+	const callbackThreshold = typeof sampling.mousemoveCallback === "number" ? sampling.mousemoveCallback : 500;
+	let positions = [];
+	let timeBaseline;
+	const wrappedCb = throttle(callbackWrapper((source) => {
+		const totalOffset = Date.now() - timeBaseline;
+		mousemoveCb(positions.map((p) => {
+			p.timeOffset -= totalOffset;
+			return p;
+		}), source);
+		positions = [];
+		timeBaseline = null;
+	}), callbackThreshold);
+	const updatePosition = callbackWrapper(throttle(callbackWrapper((evt) => {
+		const target = getEventTarget(evt);
+		const { clientX, clientY } = legacy_isTouchEvent(evt) ? evt.changedTouches[0] : evt;
+		if (!timeBaseline) timeBaseline = nowTimestamp$1();
+		positions.push({
+			x: clientX,
+			y: clientY,
+			id: mirror.getId(target),
+			timeOffset: nowTimestamp$1() - timeBaseline
+		});
+		wrappedCb(typeof DragEvent !== "undefined" && evt instanceof DragEvent ? IncrementalSource.Drag : evt instanceof MouseEvent ? IncrementalSource.MouseMove : IncrementalSource.TouchMove);
+	}), threshold, { trailing: false }));
+	const handlers = [
+		on("mousemove", updatePosition, doc),
+		on("touchmove", updatePosition, doc),
+		on("drag", updatePosition, doc)
+	];
+	return callbackWrapper(() => {
+		handlers.forEach((h) => h());
+	});
+}
+function initMouseInteractionObserver({ mouseInteractionCb, doc, mirror, blockClass, blockSelector, sampling }) {
+	if (sampling.mouseInteraction === false) return () => {};
+	const disableMap = sampling.mouseInteraction === true || sampling.mouseInteraction === void 0 ? {} : sampling.mouseInteraction;
+	const handlers = [];
+	let currentPointerType = null;
+	const getHandler = (eventKey) => {
+		return (event) => {
+			const target = getEventTarget(event);
+			if (isBlocked(target, blockClass, blockSelector, true)) return;
+			let pointerType = null;
+			let thisEventKey = eventKey;
+			if ("pointerType" in event) {
+				switch (event.pointerType) {
+					case "mouse":
+						pointerType = PointerTypes.Mouse;
+						break;
+					case "touch":
+						pointerType = PointerTypes.Touch;
+						break;
+					case "pen": pointerType = PointerTypes.Pen;
+				}
+				if (pointerType === PointerTypes.Touch) {
+					if (MouseInteractions[eventKey] === MouseInteractions.MouseDown) thisEventKey = "TouchStart";
+					else if (MouseInteractions[eventKey] === MouseInteractions.MouseUp) thisEventKey = "TouchEnd";
+				} else if (pointerType === PointerTypes.Pen) {}
+			} else if (legacy_isTouchEvent(event)) pointerType = PointerTypes.Touch;
+			if (pointerType !== null) {
+				currentPointerType = pointerType;
+				if (thisEventKey.startsWith("Touch") && pointerType === PointerTypes.Touch || thisEventKey.startsWith("Mouse") && pointerType === PointerTypes.Mouse) pointerType = null;
+			} else if (MouseInteractions[eventKey] === MouseInteractions.Click) {
+				pointerType = currentPointerType;
+				currentPointerType = null;
+			}
+			const e = legacy_isTouchEvent(event) ? event.changedTouches[0] : event;
+			if (!e) return;
+			const id = mirror.getId(target);
+			const { clientX, clientY } = e;
+			callbackWrapper(mouseInteractionCb)({
+				type: MouseInteractions[thisEventKey],
+				id,
+				x: clientX,
+				y: clientY,
+				...pointerType !== null && { pointerType }
+			});
+		};
+	};
+	Object.keys(MouseInteractions).filter((key) => Number.isNaN(Number(key)) && !key.endsWith("_Departed") && disableMap[key] !== false).forEach((eventKey) => {
+		let eventName = toLowerCase(eventKey);
+		const handler = getHandler(eventKey);
+		if (window.PointerEvent) switch (MouseInteractions[eventKey]) {
+			case MouseInteractions.MouseDown:
+			case MouseInteractions.MouseUp:
+				eventName = eventName.replace("mouse", "pointer");
+				break;
+			case MouseInteractions.TouchStart:
+			case MouseInteractions.TouchEnd: return;
+		}
+		handlers.push(on(eventName, handler, doc));
+	});
+	return callbackWrapper(() => {
+		handlers.forEach((h) => h());
+	});
+}
+function initScrollObserver({ scrollCb, doc, mirror, blockClass, blockSelector, sampling }) {
+	return on("scroll", callbackWrapper(throttle(callbackWrapper((evt) => {
+		const target = getEventTarget(evt);
+		if (!target || isBlocked(target, blockClass, blockSelector, true)) return;
+		const id = mirror.getId(target);
+		if (target === doc && doc.defaultView) {
+			const scrollLeftTop = getWindowScroll(doc.defaultView);
+			scrollCb({
+				id,
+				x: scrollLeftTop.left,
+				y: scrollLeftTop.top
+			});
+		} else scrollCb({
+			id,
+			x: target.scrollLeft,
+			y: target.scrollTop
+		});
+	}), sampling.scroll || 100)), doc);
+}
+function initViewportResizeObserver({ viewportResizeCb }, { win }) {
+	let lastH = -1;
+	let lastW = -1;
+	return on("resize", callbackWrapper(throttle(callbackWrapper(() => {
+		const height = getWindowHeight();
+		const width = getWindowWidth();
+		if (lastH !== height || lastW !== width) {
+			viewportResizeCb({
+				width: Number(width),
+				height: Number(height)
+			});
+			lastH = height;
+			lastW = width;
+		}
+	}), 200)), win);
+}
+var INPUT_TAGS = [
+	"INPUT",
+	"TEXTAREA",
+	"SELECT"
+];
+var lastInputValueMap = /* @__PURE__ */ new WeakMap();
+function initInputObserver({ inputCb, doc, mirror, blockClass, blockSelector, ignoreClass, ignoreSelector, maskInputOptions, maskInputFn, sampling, userTriggeredOnInput }) {
+	function eventHandler(event) {
+		let target = getEventTarget(event);
+		const userTriggered = event.isTrusted;
+		const tagName = target && target.tagName;
+		/**
+		* If a site changes the value 'selected' of an option element, the value of its parent element, usually a select element, will be changed as well.
+		* We can treat this change as a value change of the select element the current target belongs to.
+		*/
+		if (target && tagName === "OPTION") target = src_default$1.parentElement(target);
+		if (!target || !tagName || INPUT_TAGS.indexOf(tagName) < 0 || isBlocked(target, blockClass, blockSelector, true)) return;
+		if (target.classList.contains(ignoreClass) || ignoreSelector && target.matches(ignoreSelector)) return;
+		let text = target.value;
+		let isChecked = false;
+		const type = getInputType(target) || "";
+		if (type === "radio" || type === "checkbox") isChecked = target.checked;
+		else if (maskInputOptions[tagName.toLowerCase()] || maskInputOptions[type]) text = maskInputValue({
+			element: target,
+			maskInputOptions,
+			tagName,
+			type,
+			value: text,
+			maskInputFn
+		});
+		cbWithDedup(target, userTriggeredOnInput ? {
+			text,
+			isChecked,
+			userTriggered
+		} : {
+			text,
+			isChecked
+		});
+		const name = target.name;
+		if (type === "radio" && name && isChecked) doc.querySelectorAll(`input[type="radio"][name="${name}"]`).forEach((el) => {
+			if (el !== target) {
+				const text = el.value;
+				cbWithDedup(el, userTriggeredOnInput ? {
+					text,
+					isChecked: !isChecked,
+					userTriggered: false
+				} : {
+					text,
+					isChecked: !isChecked
+				});
+			}
+		});
+	}
+	function cbWithDedup(target, v) {
+		const lastInputValue = lastInputValueMap.get(target);
+		if (!lastInputValue || lastInputValue.text !== v.text || lastInputValue.isChecked !== v.isChecked) {
+			lastInputValueMap.set(target, v);
+			const id = mirror.getId(target);
+			callbackWrapper(inputCb)({
+				...v,
+				id
+			});
+		}
+	}
+	const handlers = (sampling.input === "last" ? ["change"] : ["input", "change"]).map((eventName) => on(eventName, callbackWrapper(eventHandler), doc));
+	const currentWindow = doc.defaultView;
+	if (!currentWindow) return () => {
+		handlers.forEach((h) => h());
+	};
+	const propertyDescriptor = currentWindow.Object.getOwnPropertyDescriptor(currentWindow.HTMLInputElement.prototype, "value");
+	const hookProperties = [
+		[currentWindow.HTMLInputElement.prototype, "value"],
+		[currentWindow.HTMLInputElement.prototype, "checked"],
+		[currentWindow.HTMLSelectElement.prototype, "value"],
+		[currentWindow.HTMLTextAreaElement.prototype, "value"],
+		[currentWindow.HTMLSelectElement.prototype, "selectedIndex"],
+		[currentWindow.HTMLOptionElement.prototype, "selected"]
+	];
+	if (propertyDescriptor && propertyDescriptor.set) handlers.push(...hookProperties.map((p) => hookSetter(p[0], p[1], { set() {
+		callbackWrapper(eventHandler)({
+			target: this,
+			isTrusted: false
+		});
+	} }, false, currentWindow)));
+	return callbackWrapper(() => {
+		handlers.forEach((h) => h());
+	});
+}
+function getNestedCSSRulePositions(rule) {
+	const positions = [];
+	function recurse(childRule, pos) {
+		if (hasNestedCSSRule("CSSGroupingRule") && childRule.parentRule instanceof CSSGroupingRule || hasNestedCSSRule("CSSMediaRule") && childRule.parentRule instanceof CSSMediaRule || hasNestedCSSRule("CSSSupportsRule") && childRule.parentRule instanceof CSSSupportsRule || hasNestedCSSRule("CSSConditionRule") && childRule.parentRule instanceof CSSConditionRule) {
+			const index = Array.from(childRule.parentRule.cssRules).indexOf(childRule);
+			pos.unshift(index);
+			return recurse(childRule.parentRule, pos);
+		} else if (childRule.parentStyleSheet) {
+			const index = Array.from(childRule.parentStyleSheet.cssRules).indexOf(childRule);
+			pos.unshift(index);
+		}
+		return pos;
+	}
+	return recurse(rule, positions);
+}
+/**
+* For StyleSheets in Element, this function retrieves id of its host element.
+* For adopted StyleSheets, this function retrieves its styleId from a styleMirror.
+*/
+function getIdAndStyleId(sheet, mirror, styleMirror) {
+	let id, styleId;
+	if (!sheet) return {};
+	if (sheet.ownerNode) id = mirror.getId(sheet.ownerNode);
+	else styleId = styleMirror.getId(sheet);
+	return {
+		styleId,
+		id
+	};
+}
+function initStyleSheetObserver({ styleSheetRuleCb, mirror, stylesheetManager }, { win }) {
+	if (!win.CSSStyleSheet || !win.CSSStyleSheet.prototype) return () => {};
+	const insertRule = win.CSSStyleSheet.prototype.insertRule;
+	win.CSSStyleSheet.prototype.insertRule = new Proxy(insertRule, { apply: callbackWrapper((target, thisArg, argumentsList) => {
+		const [rule, index] = argumentsList;
+		const { id, styleId } = getIdAndStyleId(thisArg, mirror, stylesheetManager.styleMirror);
+		if (id && id !== -1 || styleId && styleId !== -1) styleSheetRuleCb({
+			id,
+			styleId,
+			adds: [{
+				rule,
+				index
+			}]
+		});
+		return target.apply(thisArg, argumentsList);
+	}) });
+	win.CSSStyleSheet.prototype.addRule = function(selector, styleBlock, index = this.cssRules.length) {
+		const rule = `${selector} { ${styleBlock} }`;
+		return win.CSSStyleSheet.prototype.insertRule.apply(this, [rule, index]);
+	};
+	const deleteRule = win.CSSStyleSheet.prototype.deleteRule;
+	win.CSSStyleSheet.prototype.deleteRule = new Proxy(deleteRule, { apply: callbackWrapper((target, thisArg, argumentsList) => {
+		const [index] = argumentsList;
+		const { id, styleId } = getIdAndStyleId(thisArg, mirror, stylesheetManager.styleMirror);
+		if (id && id !== -1 || styleId && styleId !== -1) styleSheetRuleCb({
+			id,
+			styleId,
+			removes: [{ index }]
+		});
+		return target.apply(thisArg, argumentsList);
+	}) });
+	win.CSSStyleSheet.prototype.removeRule = function(index) {
+		return win.CSSStyleSheet.prototype.deleteRule.apply(this, [index]);
+	};
+	let replace;
+	if (win.CSSStyleSheet.prototype.replace) {
+		replace = win.CSSStyleSheet.prototype.replace;
+		win.CSSStyleSheet.prototype.replace = new Proxy(replace, { apply: callbackWrapper((target, thisArg, argumentsList) => {
+			const [text] = argumentsList;
+			const { id, styleId } = getIdAndStyleId(thisArg, mirror, stylesheetManager.styleMirror);
+			if (id && id !== -1 || styleId && styleId !== -1) styleSheetRuleCb({
+				id,
+				styleId,
+				replace: text
+			});
+			return target.apply(thisArg, argumentsList);
+		}) });
+	}
+	let replaceSync;
+	if (win.CSSStyleSheet.prototype.replaceSync) {
+		replaceSync = win.CSSStyleSheet.prototype.replaceSync;
+		win.CSSStyleSheet.prototype.replaceSync = new Proxy(replaceSync, { apply: callbackWrapper((target, thisArg, argumentsList) => {
+			const [text] = argumentsList;
+			const { id, styleId } = getIdAndStyleId(thisArg, mirror, stylesheetManager.styleMirror);
+			if (id && id !== -1 || styleId && styleId !== -1) styleSheetRuleCb({
+				id,
+				styleId,
+				replaceSync: text
+			});
+			return target.apply(thisArg, argumentsList);
+		}) });
+	}
+	const supportedNestedCSSRuleTypes = {};
+	if (canMonkeyPatchNestedCSSRule("CSSGroupingRule")) supportedNestedCSSRuleTypes.CSSGroupingRule = win.CSSGroupingRule;
+	else {
+		if (canMonkeyPatchNestedCSSRule("CSSMediaRule")) supportedNestedCSSRuleTypes.CSSMediaRule = win.CSSMediaRule;
+		if (canMonkeyPatchNestedCSSRule("CSSConditionRule")) supportedNestedCSSRuleTypes.CSSConditionRule = win.CSSConditionRule;
+		if (canMonkeyPatchNestedCSSRule("CSSSupportsRule")) supportedNestedCSSRuleTypes.CSSSupportsRule = win.CSSSupportsRule;
+	}
+	const unmodifiedFunctions = {};
+	Object.entries(supportedNestedCSSRuleTypes).forEach(([typeKey, type]) => {
+		unmodifiedFunctions[typeKey] = {
+			insertRule: type.prototype.insertRule,
+			deleteRule: type.prototype.deleteRule
+		};
+		type.prototype.insertRule = new Proxy(unmodifiedFunctions[typeKey].insertRule, { apply: callbackWrapper((target, thisArg, argumentsList) => {
+			const [rule, index] = argumentsList;
+			const { id, styleId } = getIdAndStyleId(thisArg.parentStyleSheet, mirror, stylesheetManager.styleMirror);
+			if (id && id !== -1 || styleId && styleId !== -1) styleSheetRuleCb({
+				id,
+				styleId,
+				adds: [{
+					rule,
+					index: [...getNestedCSSRulePositions(thisArg), index || 0]
+				}]
+			});
+			return target.apply(thisArg, argumentsList);
+		}) });
+		type.prototype.deleteRule = new Proxy(unmodifiedFunctions[typeKey].deleteRule, { apply: callbackWrapper((target, thisArg, argumentsList) => {
+			const [index] = argumentsList;
+			const { id, styleId } = getIdAndStyleId(thisArg.parentStyleSheet, mirror, stylesheetManager.styleMirror);
+			if (id && id !== -1 || styleId && styleId !== -1) styleSheetRuleCb({
+				id,
+				styleId,
+				removes: [{ index: [...getNestedCSSRulePositions(thisArg), index] }]
+			});
+			return target.apply(thisArg, argumentsList);
+		}) });
+	});
+	return callbackWrapper(() => {
+		win.CSSStyleSheet.prototype.insertRule = insertRule;
+		win.CSSStyleSheet.prototype.deleteRule = deleteRule;
+		replace && (win.CSSStyleSheet.prototype.replace = replace);
+		replaceSync && (win.CSSStyleSheet.prototype.replaceSync = replaceSync);
+		Object.entries(supportedNestedCSSRuleTypes).forEach(([typeKey, type]) => {
+			type.prototype.insertRule = unmodifiedFunctions[typeKey].insertRule;
+			type.prototype.deleteRule = unmodifiedFunctions[typeKey].deleteRule;
+		});
+	});
+}
+function initAdoptedStyleSheetObserver({ mirror, stylesheetManager }, host) {
+	let hostId = null;
+	if (host.nodeName === "#document") hostId = mirror.getId(host);
+	else hostId = mirror.getId(src_default$1.host(host));
+	const patchTarget = host.nodeName === "#document" ? host.defaultView?.Document : host.ownerDocument?.defaultView?.ShadowRoot;
+	const originalPropertyDescriptor = patchTarget?.prototype ? Object.getOwnPropertyDescriptor(patchTarget?.prototype, "adoptedStyleSheets") : void 0;
+	if (hostId === null || hostId === -1 || !patchTarget || !originalPropertyDescriptor) return () => {};
+	Object.defineProperty(host, "adoptedStyleSheets", {
+		configurable: originalPropertyDescriptor.configurable,
+		enumerable: originalPropertyDescriptor.enumerable,
+		get() {
+			return originalPropertyDescriptor.get?.call(this);
+		},
+		set(sheets) {
+			const result = originalPropertyDescriptor.set?.call(this, sheets);
+			if (hostId !== null && hostId !== -1) try {
+				stylesheetManager.adoptStyleSheets(sheets, hostId);
+			} catch (e) {}
+			return result;
+		}
+	});
+	return callbackWrapper(() => {
+		Object.defineProperty(host, "adoptedStyleSheets", {
+			configurable: originalPropertyDescriptor.configurable,
+			enumerable: originalPropertyDescriptor.enumerable,
+			get: originalPropertyDescriptor.get,
+			set: originalPropertyDescriptor.set
+		});
+	});
+}
+function initStyleDeclarationObserver({ styleDeclarationCb, mirror, ignoreCSSAttributes, stylesheetManager }, { win }) {
+	const setProperty = win.CSSStyleDeclaration.prototype.setProperty;
+	win.CSSStyleDeclaration.prototype.setProperty = new Proxy(setProperty, { apply: callbackWrapper((target, thisArg, argumentsList) => {
+		const [property, value, priority] = argumentsList;
+		if (ignoreCSSAttributes.has(property)) return setProperty.apply(thisArg, [
+			property,
+			value,
+			priority
+		]);
+		const { id, styleId } = getIdAndStyleId(thisArg.parentRule?.parentStyleSheet, mirror, stylesheetManager.styleMirror);
+		if (id && id !== -1 || styleId && styleId !== -1) styleDeclarationCb({
+			id,
+			styleId,
+			set: {
+				property,
+				value,
+				priority
+			},
+			index: getNestedCSSRulePositions(thisArg.parentRule)
+		});
+		return target.apply(thisArg, argumentsList);
+	}) });
+	const removeProperty = win.CSSStyleDeclaration.prototype.removeProperty;
+	win.CSSStyleDeclaration.prototype.removeProperty = new Proxy(removeProperty, { apply: callbackWrapper((target, thisArg, argumentsList) => {
+		const [property] = argumentsList;
+		if (ignoreCSSAttributes.has(property)) return removeProperty.apply(thisArg, [property]);
+		const { id, styleId } = getIdAndStyleId(thisArg.parentRule?.parentStyleSheet, mirror, stylesheetManager.styleMirror);
+		if (id && id !== -1 || styleId && styleId !== -1) styleDeclarationCb({
+			id,
+			styleId,
+			remove: { property },
+			index: getNestedCSSRulePositions(thisArg.parentRule)
+		});
+		return target.apply(thisArg, argumentsList);
+	}) });
+	return callbackWrapper(() => {
+		win.CSSStyleDeclaration.prototype.setProperty = setProperty;
+		win.CSSStyleDeclaration.prototype.removeProperty = removeProperty;
+	});
+}
+function initMediaInteractionObserver({ mediaInteractionCb, blockClass, blockSelector, mirror, sampling, doc }) {
+	const handler = callbackWrapper((type) => throttle(callbackWrapper((event) => {
+		const target = getEventTarget(event);
+		if (!target || !(target instanceof HTMLMediaElement) || isBlocked(target, blockClass, blockSelector, true)) return;
+		const { currentTime, volume, muted, playbackRate, loop } = target;
+		mediaInteractionCb({
+			type,
+			id: mirror.getId(target),
+			currentTime,
+			volume,
+			muted,
+			playbackRate,
+			loop
+		});
+	}), sampling.media || 500));
+	const handlers = [
+		on("play", handler(MediaInteractions.Play), doc),
+		on("pause", handler(MediaInteractions.Pause), doc),
+		on("seeked", handler(MediaInteractions.Seeked), doc),
+		on("volumechange", handler(MediaInteractions.VolumeChange), doc),
+		on("ratechange", handler(MediaInteractions.RateChange), doc)
+	];
+	return callbackWrapper(() => {
+		handlers.forEach((h) => h());
+	});
+}
+function initFontObserver({ fontCb, doc }) {
+	const win = doc.defaultView;
+	if (!win) return () => {};
+	const handlers = [];
+	const fontMap = /* @__PURE__ */ new WeakMap();
+	const originalFontFace = win.FontFace;
+	win.FontFace = function FontFace(family, source, descriptors) {
+		const fontFace = new originalFontFace(family, source, descriptors);
+		fontMap.set(fontFace, {
+			family,
+			buffer: typeof source !== "string",
+			descriptors,
+			fontSource: typeof source === "string" ? source : JSON.stringify(Array.from(new Uint8Array(source)))
+		});
+		return fontFace;
+	};
+	const restoreHandler = patch$1(doc.fonts, "add", function(original) {
+		return function(fontFace) {
+			setTimeout(callbackWrapper(() => {
+				const p = fontMap.get(fontFace);
+				if (p) {
+					fontCb(p);
+					fontMap.delete(fontFace);
+				}
+			}), 0);
+			return original.apply(this, [fontFace]);
+		};
+	});
+	handlers.push(() => {
+		win.FontFace = originalFontFace;
+	});
+	handlers.push(restoreHandler);
+	return callbackWrapper(() => {
+		handlers.forEach((h) => h());
+	});
+}
+function initSelectionObserver(param) {
+	const { doc, mirror, blockClass, blockSelector, selectionCb } = param;
+	let collapsed = true;
+	const updateSelection = callbackWrapper(() => {
+		const selection = doc.getSelection();
+		if (!selection || collapsed && selection?.isCollapsed) return;
+		collapsed = selection.isCollapsed || false;
+		const ranges = [];
+		const count = selection.rangeCount || 0;
+		for (let i = 0; i < count; i++) {
+			const { startContainer, startOffset, endContainer, endOffset } = selection.getRangeAt(i);
+			if (isBlocked(startContainer, blockClass, blockSelector, true) || isBlocked(endContainer, blockClass, blockSelector, true)) continue;
+			ranges.push({
+				start: mirror.getId(startContainer),
+				startOffset,
+				end: mirror.getId(endContainer),
+				endOffset
+			});
+		}
+		selectionCb({ ranges });
+	});
+	updateSelection();
+	return on("selectionchange", updateSelection);
+}
+function initCustomElementObserver({ doc, customElementCb }) {
+	const win = doc.defaultView;
+	if (!win || !win.customElements) return () => {};
+	return patch$1(win.customElements, "define", function(original) {
+		return function(name, constructor, options) {
+			try {
+				customElementCb({ define: { name } });
+			} catch (e) {
+				console.warn(`Custom element callback failed for ${name}`);
+			}
+			return original.apply(this, [
+				name,
+				constructor,
+				options
+			]);
+		};
+	});
+}
+function mergeHooks(o, hooks) {
+	const { mutationCb, mousemoveCb, mouseInteractionCb, scrollCb, viewportResizeCb, inputCb, mediaInteractionCb, styleSheetRuleCb, styleDeclarationCb, canvasMutationCb, fontCb, selectionCb, customElementCb } = o;
+	o.mutationCb = (...p) => {
+		if (hooks.mutation) hooks.mutation(...p);
+		mutationCb(...p);
+	};
+	o.mousemoveCb = (...p) => {
+		if (hooks.mousemove) hooks.mousemove(...p);
+		mousemoveCb(...p);
+	};
+	o.mouseInteractionCb = (...p) => {
+		if (hooks.mouseInteraction) hooks.mouseInteraction(...p);
+		mouseInteractionCb(...p);
+	};
+	o.scrollCb = (...p) => {
+		if (hooks.scroll) hooks.scroll(...p);
+		scrollCb(...p);
+	};
+	o.viewportResizeCb = (...p) => {
+		if (hooks.viewportResize) hooks.viewportResize(...p);
+		viewportResizeCb(...p);
+	};
+	o.inputCb = (...p) => {
+		if (hooks.input) hooks.input(...p);
+		inputCb(...p);
+	};
+	o.mediaInteractionCb = (...p) => {
+		if (hooks.mediaInteaction) hooks.mediaInteaction(...p);
+		mediaInteractionCb(...p);
+	};
+	o.styleSheetRuleCb = (...p) => {
+		if (hooks.styleSheetRule) hooks.styleSheetRule(...p);
+		styleSheetRuleCb(...p);
+	};
+	o.styleDeclarationCb = (...p) => {
+		if (hooks.styleDeclaration) hooks.styleDeclaration(...p);
+		styleDeclarationCb(...p);
+	};
+	o.canvasMutationCb = (...p) => {
+		if (hooks.canvasMutation) hooks.canvasMutation(...p);
+		canvasMutationCb(...p);
+	};
+	o.fontCb = (...p) => {
+		if (hooks.font) hooks.font(...p);
+		fontCb(...p);
+	};
+	o.selectionCb = (...p) => {
+		if (hooks.selection) hooks.selection(...p);
+		selectionCb(...p);
+	};
+	o.customElementCb = (...c) => {
+		if (hooks.customElement) hooks.customElement(...c);
+		customElementCb(...c);
+	};
+}
+function initObservers(o, hooks = {}) {
+	const currentWindow = o.doc.defaultView;
+	if (!currentWindow) return () => {};
+	mergeHooks(o, hooks);
+	let stopMutationObserver;
+	if (o.recordDOM) stopMutationObserver = initMutationObserver(o, o.doc);
+	const mousemoveHandler = initMoveObserver(o);
+	const mouseInteractionHandler = initMouseInteractionObserver(o);
+	const scrollHandler = initScrollObserver(o);
+	const viewportResizeHandler = initViewportResizeObserver(o, { win: currentWindow });
+	const inputHandler = initInputObserver(o);
+	const mediaInteractionHandler = initMediaInteractionObserver(o);
+	let styleSheetObserver = () => {};
+	let adoptedStyleSheetObserver = () => {};
+	let styleDeclarationObserver = () => {};
+	let fontObserver = () => {};
+	if (o.recordDOM) {
+		styleSheetObserver = initStyleSheetObserver(o, { win: currentWindow });
+		adoptedStyleSheetObserver = initAdoptedStyleSheetObserver(o, o.doc);
+		styleDeclarationObserver = initStyleDeclarationObserver(o, { win: currentWindow });
+		if (o.collectFonts) fontObserver = initFontObserver(o);
+	}
+	const selectionObserver = initSelectionObserver(o);
+	const customElementObserver = initCustomElementObserver(o);
+	const pluginHandlers = [];
+	for (const plugin of o.plugins) pluginHandlers.push(plugin.observer(plugin.callback, currentWindow, plugin.options));
+	return callbackWrapper(() => {
+		stopMutationObserver?.();
+		mousemoveHandler();
+		mouseInteractionHandler();
+		scrollHandler();
+		viewportResizeHandler();
+		inputHandler();
+		mediaInteractionHandler();
+		styleSheetObserver();
+		adoptedStyleSheetObserver();
+		styleDeclarationObserver();
+		fontObserver();
+		selectionObserver();
+		customElementObserver();
+		pluginHandlers.forEach((h) => h());
+	});
+}
+function hasNestedCSSRule(prop) {
+	return typeof window[prop] !== "undefined";
+}
+function canMonkeyPatchNestedCSSRule(prop) {
+	return Boolean(typeof window[prop] !== "undefined" && window[prop].prototype && "insertRule" in window[prop].prototype && "deleteRule" in window[prop].prototype);
+}
+var CrossOriginIframeMirror = class {
+	generateIdFn;
+	iframeIdToRemoteIdMap = /* @__PURE__ */ new WeakMap();
+	iframeRemoteIdToIdMap = /* @__PURE__ */ new WeakMap();
+	constructor(generateIdFn) {
+		this.generateIdFn = generateIdFn;
+	}
+	getId(iframe, remoteId, idToRemoteMap, remoteToIdMap) {
+		const idToRemoteIdMap = idToRemoteMap || this.getIdToRemoteIdMap(iframe);
+		const remoteIdToIdMap = remoteToIdMap || this.getRemoteIdToIdMap(iframe);
+		let id = idToRemoteIdMap.get(remoteId);
+		if (!id) {
+			id = this.generateIdFn();
+			idToRemoteIdMap.set(remoteId, id);
+			remoteIdToIdMap.set(id, remoteId);
+		}
+		return id;
+	}
+	getIds(iframe, remoteId) {
+		const idToRemoteIdMap = this.getIdToRemoteIdMap(iframe);
+		const remoteIdToIdMap = this.getRemoteIdToIdMap(iframe);
+		return remoteId.map((id) => this.getId(iframe, id, idToRemoteIdMap, remoteIdToIdMap));
+	}
+	getRemoteId(iframe, id, map) {
+		const remoteIdToIdMap = map || this.getRemoteIdToIdMap(iframe);
+		if (typeof id !== "number") return id;
+		const remoteId = remoteIdToIdMap.get(id);
+		if (!remoteId) return -1;
+		return remoteId;
+	}
+	getRemoteIds(iframe, ids) {
+		const remoteIdToIdMap = this.getRemoteIdToIdMap(iframe);
+		return ids.map((id) => this.getRemoteId(iframe, id, remoteIdToIdMap));
+	}
+	reset(iframe) {
+		if (!iframe) {
+			this.iframeIdToRemoteIdMap = /* @__PURE__ */ new WeakMap();
+			this.iframeRemoteIdToIdMap = /* @__PURE__ */ new WeakMap();
+			return;
+		}
+		this.iframeIdToRemoteIdMap.delete(iframe);
+		this.iframeRemoteIdToIdMap.delete(iframe);
+	}
+	getIdToRemoteIdMap(iframe) {
+		let idToRemoteIdMap = this.iframeIdToRemoteIdMap.get(iframe);
+		if (!idToRemoteIdMap) {
+			idToRemoteIdMap = /* @__PURE__ */ new Map();
+			this.iframeIdToRemoteIdMap.set(iframe, idToRemoteIdMap);
+		}
+		return idToRemoteIdMap;
+	}
+	getRemoteIdToIdMap(iframe) {
+		let remoteIdToIdMap = this.iframeRemoteIdToIdMap.get(iframe);
+		if (!remoteIdToIdMap) {
+			remoteIdToIdMap = /* @__PURE__ */ new Map();
+			this.iframeRemoteIdToIdMap.set(iframe, remoteIdToIdMap);
+		}
+		return remoteIdToIdMap;
+	}
+};
+var IframeManager = class {
+	iframes = /* @__PURE__ */ new WeakMap();
+	crossOriginIframeMap = /* @__PURE__ */ new WeakMap();
+	crossOriginIframeMirror = new CrossOriginIframeMirror(genId);
+	crossOriginIframeStyleMirror;
+	crossOriginIframeRootIdMap = /* @__PURE__ */ new WeakMap();
+	mirror;
+	mutationCb;
+	wrappedEmit;
+	loadListener;
+	unloadListener;
+	attachedWindows = /* @__PURE__ */ new Map();
+	messageHandler = (message) => this.handleMessage(message);
+	stylesheetManager;
+	recordCrossOriginIframes;
+	constructor(options) {
+		this.mutationCb = options.mutationCb;
+		this.wrappedEmit = options.wrappedEmit;
+		this.stylesheetManager = options.stylesheetManager;
+		this.recordCrossOriginIframes = options.recordCrossOriginIframes;
+		this.crossOriginIframeStyleMirror = new CrossOriginIframeMirror(this.stylesheetManager.styleMirror.generateId.bind(this.stylesheetManager.styleMirror));
+		this.mirror = options.mirror;
+		if (this.recordCrossOriginIframes) window.addEventListener("message", this.messageHandler);
+	}
+	addIframe(iframeEl) {
+		this.iframes.set(iframeEl, true);
+		if (iframeEl.contentWindow) this.crossOriginIframeMap.set(iframeEl.contentWindow, iframeEl);
+	}
+	addLoadListener(cb) {
+		this.loadListener = cb;
+	}
+	addUnloadListener(cb) {
+		this.unloadListener = cb;
+	}
+	attachIframe(iframeEl, childSn) {
+		this.mutationCb({
+			adds: [{
+				parentId: this.mirror.getId(iframeEl),
+				nextId: null,
+				node: childSn
+			}],
+			removes: [],
+			texts: [],
+			attributes: [],
+			isAttachIframe: true
+		});
+		this.watchIframeWindow(iframeEl);
+		this.loadListener?.(iframeEl);
+		if (iframeEl.contentDocument && iframeEl.contentDocument.adoptedStyleSheets && iframeEl.contentDocument.adoptedStyleSheets.length > 0) this.stylesheetManager.adoptStyleSheets(iframeEl.contentDocument.adoptedStyleSheets, this.mirror.getId(iframeEl.contentDocument));
+	}
+	destroy() {
+		window.removeEventListener("message", this.messageHandler);
+		this.attachedWindows.forEach((stop) => stop());
+	}
+	watchIframeWindow(iframeEl) {
+		const win = iframeEl.contentWindow;
+		if (!win || this.attachedWindows.has(win)) return;
+		const handlers = [];
+		const stop = () => {
+			this.attachedWindows.delete(win);
+			handlers.forEach((handler) => {
+				try {
+					handler();
+				} catch {}
+			});
+		};
+		this.attachedWindows.set(win, stop);
+		if (this.recordCrossOriginIframes) handlers.push(on("message", this.messageHandler, win));
+		handlers.push(on("pagehide", (event) => {
+			if (event.persisted) return;
+			const doc = win.document;
+			stop();
+			this.unloadListener?.(doc);
+		}, win));
+	}
+	handleMessage(message) {
+		const crossOriginMessageEvent = message;
+		if (crossOriginMessageEvent.data.type !== "rrweb" || crossOriginMessageEvent.origin !== crossOriginMessageEvent.data.origin) return;
+		if (!message.source) return;
+		const iframeEl = this.crossOriginIframeMap.get(message.source);
+		if (!iframeEl) return;
+		const transformedEvent = this.transformCrossOriginEvent(iframeEl, crossOriginMessageEvent.data.event);
+		if (transformedEvent) this.wrappedEmit(transformedEvent, crossOriginMessageEvent.data.isCheckout);
+	}
+	transformCrossOriginEvent(iframeEl, e) {
+		switch (e.type) {
+			case EventType.FullSnapshot: {
+				this.crossOriginIframeMirror.reset(iframeEl);
+				this.crossOriginIframeStyleMirror.reset(iframeEl);
+				/**
+				* Replaces the original id of the iframe with a new set of unique ids
+				*/
+				this.replaceIdOnNode(e.data.node, iframeEl);
+				const rootId = e.data.node.id;
+				this.crossOriginIframeRootIdMap.set(iframeEl, rootId);
+				this.patchRootIdOnNode(e.data.node, rootId);
+				return {
+					timestamp: e.timestamp,
+					type: EventType.IncrementalSnapshot,
+					data: {
+						source: IncrementalSource.Mutation,
+						adds: [{
+							parentId: this.mirror.getId(iframeEl),
+							nextId: null,
+							node: e.data.node
+						}],
+						removes: [],
+						texts: [],
+						attributes: [],
+						isAttachIframe: true
+					}
+				};
+			}
+			case EventType.Meta:
+			case EventType.Load:
+			case EventType.DomContentLoaded: return false;
+			case EventType.Annotation:
+			case EventType.Plugin: return e;
+			case EventType.Custom:
+				this.replaceIds(e.data.payload, iframeEl, [
+					"id",
+					"parentId",
+					"previousId",
+					"nextId"
+				]);
+				return e;
+			case EventType.IncrementalSnapshot: switch (e.data.source) {
+				case IncrementalSource.Mutation:
+					e.data.adds.forEach((n) => {
+						this.replaceIds(n, iframeEl, [
+							"parentId",
+							"nextId",
+							"previousId"
+						]);
+						this.replaceIdOnNode(n.node, iframeEl);
+						const rootId = this.crossOriginIframeRootIdMap.get(iframeEl);
+						rootId && this.patchRootIdOnNode(n.node, rootId);
+					});
+					e.data.removes.forEach((n) => {
+						this.replaceIds(n, iframeEl, ["parentId", "id"]);
+					});
+					e.data.attributes.forEach((n) => {
+						this.replaceIds(n, iframeEl, ["id"]);
+					});
+					e.data.texts.forEach((n) => {
+						this.replaceIds(n, iframeEl, ["id"]);
+					});
+					return e;
+				case IncrementalSource.Drag:
+				case IncrementalSource.TouchMove:
+				case IncrementalSource.MouseMove:
+					e.data.positions.forEach((p) => {
+						this.replaceIds(p, iframeEl, ["id"]);
+					});
+					return e;
+				case IncrementalSource.ViewportResize: return false;
+				case IncrementalSource.MediaInteraction:
+				case IncrementalSource.MouseInteraction:
+				case IncrementalSource.Scroll:
+				case IncrementalSource.CanvasMutation:
+				case IncrementalSource.Input:
+					this.replaceIds(e.data, iframeEl, ["id"]);
+					return e;
+				case IncrementalSource.StyleSheetRule:
+				case IncrementalSource.StyleDeclaration:
+					this.replaceIds(e.data, iframeEl, ["id"]);
+					this.replaceStyleIds(e.data, iframeEl, ["styleId"]);
+					return e;
+				case IncrementalSource.Font: return e;
+				case IncrementalSource.Selection:
+					e.data.ranges.forEach((range) => {
+						this.replaceIds(range, iframeEl, ["start", "end"]);
+					});
+					return e;
+				case IncrementalSource.AdoptedStyleSheet:
+					this.replaceIds(e.data, iframeEl, ["id"]);
+					this.replaceStyleIds(e.data, iframeEl, ["styleIds"]);
+					e.data.styles?.forEach((style) => {
+						this.replaceStyleIds(style, iframeEl, ["styleId"]);
+					});
+					return e;
+			}
+		}
+		return false;
+	}
+	replace(iframeMirror, obj, iframeEl, keys) {
+		for (const key of keys) {
+			if (!Array.isArray(obj[key]) && typeof obj[key] !== "number") continue;
+			if (Array.isArray(obj[key])) obj[key] = iframeMirror.getIds(iframeEl, obj[key]);
+			else obj[key] = iframeMirror.getId(iframeEl, obj[key]);
+		}
+		return obj;
+	}
+	replaceIds(obj, iframeEl, keys) {
+		return this.replace(this.crossOriginIframeMirror, obj, iframeEl, keys);
+	}
+	replaceStyleIds(obj, iframeEl, keys) {
+		return this.replace(this.crossOriginIframeStyleMirror, obj, iframeEl, keys);
+	}
+	replaceIdOnNode(node, iframeEl) {
+		this.replaceIds(node, iframeEl, ["id", "rootId"]);
+		if ("childNodes" in node) node.childNodes.forEach((child) => {
+			this.replaceIdOnNode(child, iframeEl);
+		});
+	}
+	patchRootIdOnNode(node, rootId) {
+		if (node.type !== NodeType$2.Document && !node.rootId) node.rootId = rootId;
+		if ("childNodes" in node) node.childNodes.forEach((child) => {
+			this.patchRootIdOnNode(child, rootId);
+		});
+	}
+};
+var ShadowDomManager = class {
+	/** Observed shadow roots and the handlers that stop observing them. */
+	shadowDoms = /* @__PURE__ */ new Map();
+	mutationCb;
+	scrollCb;
+	bypassOptions;
+	mirror;
+	restoreHandlers = [];
+	constructor(options) {
+		this.mutationCb = options.mutationCb;
+		this.scrollCb = options.scrollCb;
+		this.bypassOptions = options.bypassOptions;
+		this.mirror = options.mirror;
+		this.init();
+	}
+	init() {
+		this.reset();
+		this.patchAttachShadow(Element, document);
+	}
+	addShadowRoot(shadowRoot, doc) {
+		if (!isNativeShadowDom(shadowRoot)) return;
+		if (this.shadowDoms.has(shadowRoot)) return;
+		const handlers = [];
+		this.shadowDoms.set(shadowRoot, handlers);
+		const stopMutationObserver = initMutationObserver({
+			...this.bypassOptions,
+			doc,
+			mutationCb: this.mutationCb,
+			mirror: this.mirror,
+			shadowDomManager: this
+		}, shadowRoot);
+		handlers.push(stopMutationObserver);
+		handlers.push(initScrollObserver({
+			...this.bypassOptions,
+			scrollCb: this.scrollCb,
+			doc: shadowRoot,
+			mirror: this.mirror
+		}));
+		setTimeout(() => {
+			if (this.shadowDoms.get(shadowRoot) !== handlers) return;
+			if (shadowRoot.adoptedStyleSheets && shadowRoot.adoptedStyleSheets.length > 0) this.bypassOptions.stylesheetManager.adoptStyleSheets(shadowRoot.adoptedStyleSheets, this.mirror.getId(src_default$1.host(shadowRoot)));
+			handlers.push(initAdoptedStyleSheetObserver({
+				mirror: this.mirror,
+				stylesheetManager: this.bypassOptions.stylesheetManager
+			}, shadowRoot));
+		}, 0);
+	}
+	removeShadowRootsIn(n) {
+		if (this.shadowDoms.size === 0) return;
+		const shadowRoot = src_default$1.shadowRoot(n);
+		if (shadowRoot) {
+			if (this.shadowDoms.has(shadowRoot)) this.removeShadowRoot(shadowRoot);
+			this.removeShadowRootsIn(shadowRoot);
+		}
+		src_default$1.childNodes(n).forEach((child) => this.removeShadowRootsIn(child));
+	}
+	removeShadowRoot(shadowRoot) {
+		const handlers = this.shadowDoms.get(shadowRoot);
+		this.shadowDoms.delete(shadowRoot);
+		handlers?.forEach(runHandler);
+	}
+	/**
+	* Monkey patch 'attachShadow' of an IFrameElement to observe newly added shadow doms.
+	*/
+	observeAttachShadow(iframeElement) {
+		if (!iframeElement.contentWindow || !iframeElement.contentDocument) return;
+		this.patchAttachShadow(iframeElement.contentWindow.Element, iframeElement.contentDocument);
+	}
+	/**
+	* Patch 'attachShadow' to observe newly added shadow doms.
+	*/
+	patchAttachShadow(element, doc) {
+		const manager = this;
+		this.restoreHandlers.push(patch$1(element.prototype, "attachShadow", function(original) {
+			return function(option) {
+				const sRoot = original.call(this, option);
+				const shadowRootEl = src_default$1.shadowRoot(this);
+				if (shadowRootEl && inDom(this)) manager.addShadowRoot(shadowRootEl, doc);
+				return sRoot;
+			};
+		}));
+	}
+	reset() {
+		this.restoreHandlers.forEach(runHandler);
+		this.restoreHandlers = [];
+		const shadowDoms = this.shadowDoms;
+		this.shadowDoms = /* @__PURE__ */ new Map();
+		shadowDoms.forEach((handlers) => handlers.forEach(runHandler));
+	}
+};
+function runHandler(handler) {
+	try {
+		handler();
+	} catch (e) {}
+}
+var chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+var lookup = typeof Uint8Array === "undefined" ? [] : /* @__PURE__ */ new Uint8Array(256);
+for (var i$1 = 0; i$1 < chars.length; i$1++) lookup[chars.charCodeAt(i$1)] = i$1;
+var encode = function(arraybuffer) {
+	var bytes = new Uint8Array(arraybuffer), i, len = bytes.length, base64 = "";
+	for (i = 0; i < len; i += 3) {
+		base64 += chars[bytes[i] >> 2];
+		base64 += chars[(bytes[i] & 3) << 4 | bytes[i + 1] >> 4];
+		base64 += chars[(bytes[i + 1] & 15) << 2 | bytes[i + 2] >> 6];
+		base64 += chars[bytes[i + 2] & 63];
+	}
+	if (len % 3 === 2) base64 = base64.substring(0, base64.length - 1) + "=";
+	else if (len % 3 === 1) base64 = base64.substring(0, base64.length - 2) + "==";
+	return base64;
+};
+var decode = function(base64) {
+	var bufferLength = base64.length * .75, len = base64.length, i, p = 0, encoded1, encoded2, encoded3, encoded4;
+	if (base64[base64.length - 1] === "=") {
+		bufferLength--;
+		if (base64[base64.length - 2] === "=") bufferLength--;
+	}
+	var arraybuffer = new ArrayBuffer(bufferLength), bytes = new Uint8Array(arraybuffer);
+	for (i = 0; i < len; i += 4) {
+		encoded1 = lookup[base64.charCodeAt(i)];
+		encoded2 = lookup[base64.charCodeAt(i + 1)];
+		encoded3 = lookup[base64.charCodeAt(i + 2)];
+		encoded4 = lookup[base64.charCodeAt(i + 3)];
+		bytes[p++] = encoded1 << 2 | encoded2 >> 4;
+		bytes[p++] = (encoded2 & 15) << 4 | encoded3 >> 2;
+		bytes[p++] = (encoded3 & 3) << 6 | encoded4 & 63;
+	}
+	return arraybuffer;
+};
+var canvasVarMap = /* @__PURE__ */ new Map();
+function variableListFor$1(ctx, ctor) {
+	let contextMap = canvasVarMap.get(ctx);
+	if (!contextMap) {
+		contextMap = /* @__PURE__ */ new Map();
+		canvasVarMap.set(ctx, contextMap);
+	}
+	if (!contextMap.has(ctor)) contextMap.set(ctor, []);
+	return contextMap.get(ctor);
+}
+var saveWebGLVar = (value, win, ctx) => {
+	if (!value || !(isInstanceOfWebGLObject(value, win) || typeof value === "object")) return;
+	const name = value.constructor.name;
+	const list = variableListFor$1(ctx, name);
+	let index = list.indexOf(value);
+	if (index === -1) {
+		index = list.length;
+		list.push(value);
+	}
+	return index;
+};
+function serializeArg(value, win, ctx) {
+	if (value instanceof Array) return value.map((arg) => serializeArg(arg, win, ctx));
+	else if (value === null) return value;
+	else if (value instanceof Float32Array || value instanceof Float64Array || value instanceof Int32Array || value instanceof Uint32Array || value instanceof Uint8Array || value instanceof Uint16Array || value instanceof Int16Array || value instanceof Int8Array || value instanceof Uint8ClampedArray) return {
+		rr_type: value.constructor.name,
+		args: [Object.values(value)]
+	};
+	else if (value instanceof ArrayBuffer) return {
+		rr_type: value.constructor.name,
+		base64: encode(value)
+	};
+	else if (value instanceof DataView) return {
+		rr_type: value.constructor.name,
+		args: [
+			serializeArg(value.buffer, win, ctx),
+			value.byteOffset,
+			value.byteLength
+		]
+	};
+	else if (value instanceof HTMLImageElement) {
+		const name = value.constructor.name;
+		const { src } = value;
+		return {
+			rr_type: name,
+			src
+		};
+	} else if (value instanceof HTMLCanvasElement) return {
+		rr_type: "HTMLImageElement",
+		src: value.toDataURL()
+	};
+	else if (value instanceof ImageData) return {
+		rr_type: value.constructor.name,
+		args: [
+			serializeArg(value.data, win, ctx),
+			value.width,
+			value.height
+		]
+	};
+	else if (isInstanceOfWebGLObject(value, win) || typeof value === "object") return {
+		rr_type: value.constructor.name,
+		index: saveWebGLVar(value, win, ctx)
+	};
+	return value;
+}
+var serializeArgs = (args, win, ctx) => {
+	return args.map((arg) => serializeArg(arg, win, ctx));
+};
+var isInstanceOfWebGLObject = (value, win) => {
+	const supportedWebGLConstructorNames = [
+		"WebGLActiveInfo",
+		"WebGLBuffer",
+		"WebGLFramebuffer",
+		"WebGLProgram",
+		"WebGLRenderbuffer",
+		"WebGLShader",
+		"WebGLShaderPrecisionFormat",
+		"WebGLTexture",
+		"WebGLUniformLocation",
+		"WebGLVertexArrayObject",
+		"WebGLVertexArrayObjectOES"
+	].filter((name) => typeof win[name] === "function");
+	return Boolean(supportedWebGLConstructorNames.find((name) => value instanceof win[name]));
+};
+function initCanvas2DMutationObserver(cb, win, blockClass, blockSelector) {
+	const handlers = [];
+	const props2D = Object.getOwnPropertyNames(win.CanvasRenderingContext2D.prototype);
+	for (const prop of props2D) try {
+		if (typeof win.CanvasRenderingContext2D.prototype[prop] !== "function") continue;
+		const restoreHandler = patch$1(win.CanvasRenderingContext2D.prototype, prop, function(original) {
+			return function(...args) {
+				if (!isBlocked(this.canvas, blockClass, blockSelector, true)) setTimeout(() => {
+					const recordArgs = serializeArgs(args, win, this);
+					cb(this.canvas, {
+						type: CanvasContext["2D"],
+						property: prop,
+						args: recordArgs
+					});
+				}, 0);
+				return original.apply(this, args);
+			};
+		});
+		handlers.push(restoreHandler);
+	} catch {
+		const hookHandler = hookSetter(win.CanvasRenderingContext2D.prototype, prop, { set(v) {
+			cb(this.canvas, {
+				type: CanvasContext["2D"],
+				property: prop,
+				args: [v],
+				setter: true
+			});
+		} });
+		handlers.push(hookHandler);
+	}
+	return () => {
+		handlers.forEach((h) => h());
+	};
+}
+function getNormalizedContextName(contextType) {
+	return contextType === "experimental-webgl" ? "webgl" : contextType;
+}
+function initCanvasContextObserver(win, blockClass, blockSelector, setPreserveDrawingBufferToTrue) {
+	const handlers = [];
+	try {
+		const restoreHandler = patch$1(win.HTMLCanvasElement.prototype, "getContext", function(original) {
+			return function(contextType, ...args) {
+				if (!isBlocked(this, blockClass, blockSelector, true)) {
+					const ctxName = getNormalizedContextName(contextType);
+					if (!("__context" in this)) this.__context = ctxName;
+					if (setPreserveDrawingBufferToTrue && ["webgl", "webgl2"].includes(ctxName)) {
+						if (args[0] && typeof args[0] === "object") {
+							const contextAttributes = args[0];
+							if (!contextAttributes.preserveDrawingBuffer) contextAttributes.preserveDrawingBuffer = true;
+						} else args.splice(0, 1, { preserveDrawingBuffer: true });
+					}
+				}
+				return original.apply(this, [contextType, ...args]);
+			};
+		});
+		handlers.push(restoreHandler);
+	} catch {
+		console.error("failed to patch HTMLCanvasElement.prototype.getContext");
+	}
+	return () => {
+		handlers.forEach((h) => h());
+	};
+}
+function patchGLPrototype(prototype, type, cb, blockClass, blockSelector, win) {
+	const handlers = [];
+	const props = Object.getOwnPropertyNames(prototype);
+	for (const prop of props) {
+		if ([
+			"isContextLost",
+			"canvas",
+			"drawingBufferWidth",
+			"drawingBufferHeight"
+		].includes(prop)) continue;
+		try {
+			if (typeof prototype[prop] !== "function") continue;
+			const restoreHandler = patch$1(prototype, prop, function(original) {
+				return function(...args) {
+					const result = original.apply(this, args);
+					saveWebGLVar(result, win, this);
+					if ("tagName" in this.canvas && !isBlocked(this.canvas, blockClass, blockSelector, true)) {
+						const recordArgs = serializeArgs(args, win, this);
+						const mutation = {
+							type,
+							property: prop,
+							args: recordArgs
+						};
+						cb(this.canvas, mutation);
+					}
+					return result;
+				};
+			});
+			handlers.push(restoreHandler);
+		} catch {
+			const hookHandler = hookSetter(prototype, prop, { set(v) {
+				cb(this.canvas, {
+					type,
+					property: prop,
+					args: [v],
+					setter: true
+				});
+			} });
+			handlers.push(hookHandler);
+		}
+	}
+	return handlers;
+}
+function initCanvasWebGLMutationObserver(cb, win, blockClass, blockSelector) {
+	const handlers = [];
+	if (typeof win.WebGLRenderingContext !== "undefined") handlers.push(...patchGLPrototype(win.WebGLRenderingContext.prototype, CanvasContext.WebGL, cb, blockClass, blockSelector, win));
+	if (typeof win.WebGL2RenderingContext !== "undefined") handlers.push(...patchGLPrototype(win.WebGL2RenderingContext.prototype, CanvasContext.WebGL2, cb, blockClass, blockSelector, win));
+	return () => {
+		handlers.forEach((h) => h());
+	};
+}
+var jsContent = "(function() {\n	// ../../node_modules/base64-arraybuffer/dist/base64-arraybuffer.es5.js\n	var chars = \"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/\";\n	var lookup = typeof Uint8Array === \"undefined\" ? [] : /* @__PURE__ */ new Uint8Array(256);\n	for (var i = 0; i < chars.length; i++) lookup[chars.charCodeAt(i)] = i;\n	var encode = function(arraybuffer) {\n		var bytes = new Uint8Array(arraybuffer), i, len = bytes.length, base64 = \"\";\n		for (i = 0; i < len; i += 3) {\n			base64 += chars[bytes[i] >> 2];\n			base64 += chars[(bytes[i] & 3) << 4 | bytes[i + 1] >> 4];\n			base64 += chars[(bytes[i + 1] & 15) << 2 | bytes[i + 2] >> 6];\n			base64 += chars[bytes[i + 2] & 63];\n		}\n		if (len % 3 === 2) base64 = base64.substring(0, base64.length - 1) + \"=\";\n		else if (len % 3 === 1) base64 = base64.substring(0, base64.length - 2) + \"==\";\n		return base64;\n	};\n	// src/record/workers/image-bitmap-data-url-worker.ts\n	const lastBlobMap = /* @__PURE__ */ new Map();\n	const transparentBlobMap = /* @__PURE__ */ new Map();\n	async function getTransparentBlobFor(width, height, dataURLOptions) {\n		const id = `${width}-${height}`;\n		if (\"OffscreenCanvas\" in globalThis) {\n			if (transparentBlobMap.has(id)) return transparentBlobMap.get(id);\n			const offscreen = new OffscreenCanvas(width, height);\n			offscreen.getContext(\"2d\");\n			const base64 = encode(await (await offscreen.convertToBlob(dataURLOptions)).arrayBuffer());\n			transparentBlobMap.set(id, base64);\n			return base64;\n		} else return \"\";\n	}\n	const worker = self;\n	worker.onmessage = async function(e) {\n		if (\"OffscreenCanvas\" in globalThis) {\n			const { id, bitmap, width, height, dataURLOptions } = e.data;\n			const transparentBase64 = getTransparentBlobFor(width, height, dataURLOptions);\n			const offscreen = new OffscreenCanvas(width, height);\n			offscreen.getContext(\"2d\").drawImage(bitmap, 0, 0);\n			bitmap.close();\n			const blob = await offscreen.convertToBlob(dataURLOptions);\n			const type = blob.type;\n			const base64 = encode(await blob.arrayBuffer());\n			if (!lastBlobMap.has(id) && await transparentBase64 === base64) {\n				lastBlobMap.set(id, base64);\n				return worker.postMessage({ id });\n			}\n			if (lastBlobMap.get(id) === base64) return worker.postMessage({ id });\n			worker.postMessage({\n				id,\n				type,\n				base64,\n				width,\n				height\n			});\n			lastBlobMap.set(id, base64);\n		} else return worker.postMessage({ id: e.data.id });\n	};\n})();\n\n//# sourceMappingURL=image-bitmap-data-url-worker-NVDCVKXO.js.map";
+var blob = typeof self !== "undefined" && self.Blob && new Blob(["(self.URL || self.webkitURL).revokeObjectURL(self.location.href);", jsContent], { type: "text/javascript;charset=utf-8" });
+function WorkerWrapper(options) {
+	let objURL;
+	try {
+		objURL = blob && (self.URL || self.webkitURL).createObjectURL(blob);
+		if (!objURL) throw "";
+		const worker = new Worker(objURL, { name: options?.name });
+		worker.addEventListener("error", () => {
+			(self.URL || self.webkitURL).revokeObjectURL(objURL);
+		});
+		return worker;
+	} catch (e) {
+		return new Worker("data:text/javascript;charset=utf-8," + encodeURIComponent(jsContent), { name: options?.name });
+	}
+}
+var CanvasManager = class {
+	pendingCanvasMutations = /* @__PURE__ */ new Map();
+	rafStamps = {
+		latestId: 0,
+		invokeId: null
+	};
+	mirror;
+	mutationCb;
+	resetObservers;
+	frozen = false;
+	locked = false;
+	reset() {
+		this.pendingCanvasMutations.clear();
+		this.resetObservers && this.resetObservers();
+	}
+	freeze() {
+		this.frozen = true;
+	}
+	unfreeze() {
+		this.frozen = false;
+	}
+	lock() {
+		this.locked = true;
+	}
+	unlock() {
+		this.locked = false;
+	}
+	constructor(options) {
+		const { sampling = "all", win, blockClass, blockSelector, recordCanvas, dataURLOptions } = options;
+		this.mutationCb = options.mutationCb;
+		this.mirror = options.mirror;
+		if (recordCanvas && sampling === "all") this.initCanvasMutationObserver(win, blockClass, blockSelector);
+		if (recordCanvas && typeof sampling === "number") this.initCanvasFPSObserver(sampling, win, blockClass, blockSelector, { dataURLOptions });
+	}
+	processMutation = (target, mutation) => {
+		if (this.rafStamps.invokeId && this.rafStamps.latestId !== this.rafStamps.invokeId || !this.rafStamps.invokeId) this.rafStamps.invokeId = this.rafStamps.latestId;
+		if (!this.pendingCanvasMutations.has(target)) this.pendingCanvasMutations.set(target, []);
+		this.pendingCanvasMutations.get(target).push(mutation);
+	};
+	initCanvasFPSObserver(fps, win, blockClass, blockSelector, options) {
+		const canvasContextReset = initCanvasContextObserver(win, blockClass, blockSelector, true);
+		const snapshotInProgressMap = /* @__PURE__ */ new Map();
+		const worker = new WorkerWrapper();
+		worker.onmessage = (e) => {
+			const { id } = e.data;
+			snapshotInProgressMap.set(id, false);
+			if (!("base64" in e.data)) return;
+			const { base64, type, width, height } = e.data;
+			this.mutationCb({
+				id,
+				type: CanvasContext["2D"],
+				commands: [{
+					property: "clearRect",
+					args: [
+						0,
+						0,
+						width,
+						height
+					]
+				}, {
+					property: "drawImage",
+					args: [
+						{
+							rr_type: "ImageBitmap",
+							args: [{
+								rr_type: "Blob",
+								data: [{
+									rr_type: "ArrayBuffer",
+									base64
+								}],
+								type
+							}]
+						},
+						0,
+						0
+					]
+				}]
+			});
+		};
+		const timeBetweenSnapshots = 1e3 / fps;
+		let lastSnapshotTime = 0;
+		let rafId;
+		const getCanvas = () => {
+			const matchedCanvas = [];
+			win.document.querySelectorAll("canvas").forEach((canvas) => {
+				if (!isBlocked(canvas, blockClass, blockSelector, true)) matchedCanvas.push(canvas);
+			});
+			return matchedCanvas;
+		};
+		const takeCanvasSnapshots = (timestamp) => {
+			if (lastSnapshotTime && timestamp - lastSnapshotTime < timeBetweenSnapshots) {
+				rafId = requestAnimationFrame(takeCanvasSnapshots);
+				return;
+			}
+			lastSnapshotTime = timestamp;
+			getCanvas().forEach(async (canvas) => {
+				const id = this.mirror.getId(canvas);
+				if (snapshotInProgressMap.get(id)) return;
+				if (canvas.width === 0 || canvas.height === 0) return;
+				snapshotInProgressMap.set(id, true);
+				if (["webgl", "webgl2"].includes(canvas.__context)) {
+					const context = canvas.getContext(canvas.__context);
+					if (context?.getContextAttributes()?.preserveDrawingBuffer === false) context.clear(context.COLOR_BUFFER_BIT);
+				}
+				const bitmap = await createImageBitmap(canvas);
+				worker.postMessage({
+					id,
+					bitmap,
+					width: canvas.width,
+					height: canvas.height,
+					dataURLOptions: options.dataURLOptions
+				}, [bitmap]);
+			});
+			rafId = requestAnimationFrame(takeCanvasSnapshots);
+		};
+		rafId = requestAnimationFrame(takeCanvasSnapshots);
+		this.resetObservers = () => {
+			canvasContextReset();
+			cancelAnimationFrame(rafId);
+		};
+	}
+	initCanvasMutationObserver(win, blockClass, blockSelector) {
+		this.startRAFTimestamping();
+		this.startPendingCanvasMutationFlusher();
+		const canvasContextReset = initCanvasContextObserver(win, blockClass, blockSelector, false);
+		const canvas2DReset = initCanvas2DMutationObserver(this.processMutation.bind(this), win, blockClass, blockSelector);
+		const canvasWebGL1and2Reset = initCanvasWebGLMutationObserver(this.processMutation.bind(this), win, blockClass, blockSelector);
+		this.resetObservers = () => {
+			canvasContextReset();
+			canvas2DReset();
+			canvasWebGL1and2Reset();
+		};
+	}
+	startPendingCanvasMutationFlusher() {
+		requestAnimationFrame(() => this.flushPendingCanvasMutations());
+	}
+	startRAFTimestamping() {
+		const setLatestRAFTimestamp = (timestamp) => {
+			this.rafStamps.latestId = timestamp;
+			requestAnimationFrame(setLatestRAFTimestamp);
+		};
+		requestAnimationFrame(setLatestRAFTimestamp);
+	}
+	flushPendingCanvasMutations() {
+		this.pendingCanvasMutations.forEach((_values, canvas) => {
+			const id = this.mirror.getId(canvas);
+			this.flushPendingCanvasMutationFor(canvas, id);
+		});
+		requestAnimationFrame(() => this.flushPendingCanvasMutations());
+	}
+	flushPendingCanvasMutationFor(canvas, id) {
+		if (this.frozen || this.locked) return;
+		const valuesWithType = this.pendingCanvasMutations.get(canvas);
+		if (!valuesWithType || id === -1) return;
+		const values = valuesWithType.map((value) => {
+			const { type, ...rest } = value;
+			return rest;
+		});
+		const { type } = valuesWithType[0];
+		this.mutationCb({
+			id,
+			type,
+			commands: values
+		});
+		this.pendingCanvasMutations.delete(canvas);
+	}
+};
+var StylesheetManager = class {
+	trackedLinkElements = /* @__PURE__ */ new WeakSet();
+	mutationCb;
+	adoptedStyleSheetCb;
+	styleMirror = new StyleSheetMirror();
+	constructor(options) {
+		this.mutationCb = options.mutationCb;
+		this.adoptedStyleSheetCb = options.adoptedStyleSheetCb;
+	}
+	attachLinkElement(linkEl, childSn) {
+		if ("_cssText" in childSn.attributes) this.mutationCb({
+			adds: [],
+			removes: [],
+			texts: [],
+			attributes: [{
+				id: childSn.id,
+				attributes: childSn.attributes
+			}]
+		});
+		this.trackLinkElement(linkEl);
+	}
+	trackLinkElement(linkEl) {
+		if (this.trackedLinkElements.has(linkEl)) return;
+		this.trackedLinkElements.add(linkEl);
+		this.trackStylesheetInLinkElement(linkEl);
+	}
+	adoptStyleSheets(sheets, hostId) {
+		if (sheets.length === 0) return;
+		const adoptedStyleSheetData = {
+			id: hostId,
+			styleIds: []
+		};
+		const styles = [];
+		for (const sheet of sheets) {
+			let styleId;
+			if (!this.styleMirror.has(sheet)) {
+				styleId = this.styleMirror.add(sheet);
+				styles.push({
+					styleId,
+					rules: Array.from(sheet.rules || CSSRule, (r, index) => ({
+						rule: stringifyRule(r, sheet.href),
+						index
+					}))
+				});
+			} else styleId = this.styleMirror.getId(sheet);
+			adoptedStyleSheetData.styleIds.push(styleId);
+		}
+		if (styles.length > 0) adoptedStyleSheetData.styles = styles;
+		this.adoptedStyleSheetCb(adoptedStyleSheetData);
+	}
+	reset() {
+		this.styleMirror.reset();
+		this.trackedLinkElements = /* @__PURE__ */ new WeakSet();
+	}
+	trackStylesheetInLinkElement(_linkEl) {}
+};
+/**
+* Keeps a log of nodes that could show up in multiple mutation buffer but shouldn't be handled twice.
+*/
+var ProcessedNodeManager = class {
+	nodeMap = /* @__PURE__ */ new WeakMap();
+	active = false;
+	inOtherBuffer(node, thisBuffer) {
+		const buffers = this.nodeMap.get(node);
+		return buffers && Array.from(buffers).some((buffer) => buffer !== thisBuffer);
+	}
+	add(node, buffer) {
+		if (!this.active) {
+			this.active = true;
+			requestAnimationFrame(() => {
+				this.nodeMap = /* @__PURE__ */ new WeakMap();
+				this.active = false;
+			});
+		}
+		this.nodeMap.set(node, (this.nodeMap.get(node) || /* @__PURE__ */ new Set()).add(buffer));
+	}
+	destroy() {}
+};
+var wrappedEmit;
+var takeFullSnapshot$1;
+var canvasManager;
+var recording = false;
+try {
+	if (Array.from([1], (x) => x * 2)[0] !== 2) {
+		const cleanFrame = document.createElement("iframe");
+		document.body.appendChild(cleanFrame);
+		Array.from = cleanFrame.contentWindow?.Array.from || Array.from;
+		document.body.removeChild(cleanFrame);
+	}
+} catch (err) {
+	console.debug("Unable to override Array.from", err);
+}
+var mirror = createMirror$2();
+function record(options = {}) {
+	const { emit, checkoutEveryNms, checkoutEveryNth, blockClass = "rr-block", blockSelector = null, ignoreClass = "rr-ignore", ignoreSelector = null, maskTextClass = "rr-mask", maskTextSelector = null, inlineStylesheet = true, maskAllInputs, maskInputOptions: _maskInputOptions, slimDOMOptions: _slimDOMOptions, maskInputFn, maskTextFn, hooks, packFn, sampling = {}, dataURLOptions = {}, mousemoveWait, recordDOM = true, recordCanvas = false, recordCrossOriginIframes = false, recordAfter = options.recordAfter === "DOMContentLoaded" ? options.recordAfter : "load", userTriggeredOnInput = false, collectFonts = false, inlineImages = false, plugins, keepIframeSrcFn = () => false, ignoreCSSAttributes = /* @__PURE__ */ new Set([]), errorHandler } = options;
+	registerErrorHandler(errorHandler);
+	const inEmittingFrame = recordCrossOriginIframes ? window.parent === window : true;
+	let passEmitsToParent = false;
+	if (!inEmittingFrame) try {
+		if (window.parent.document) passEmitsToParent = false;
+	} catch (e) {
+		passEmitsToParent = true;
+	}
+	if (inEmittingFrame && !emit) throw new Error("emit function is required");
+	if (!inEmittingFrame && !passEmitsToParent) return () => {};
+	if (mousemoveWait !== void 0 && sampling.mousemove === void 0) sampling.mousemove = mousemoveWait;
+	mirror.reset();
+	const maskInputOptions = maskAllInputs === true ? {
+		color: true,
+		date: true,
+		"datetime-local": true,
+		email: true,
+		month: true,
+		number: true,
+		range: true,
+		search: true,
+		tel: true,
+		text: true,
+		time: true,
+		url: true,
+		week: true,
+		textarea: true,
+		select: true,
+		password: true
+	} : _maskInputOptions !== void 0 ? _maskInputOptions : { password: true };
+	const slimDOMOptions = slimDOMDefaults(_slimDOMOptions);
+	polyfill();
+	let lastFullSnapshotEvent;
+	let incrementalSnapshotCount = 0;
+	const eventProcessor = (e) => {
+		for (const plugin of plugins || []) if (plugin.eventProcessor) e = plugin.eventProcessor(e);
+		if (packFn && !passEmitsToParent) e = packFn(e);
+		return e;
+	};
+	wrappedEmit = (r, isCheckout) => {
+		const e = r;
+		e.timestamp = nowTimestamp$1();
+		if (e.type !== EventType.FullSnapshot && !(e.type === EventType.IncrementalSnapshot && e.data.source === IncrementalSource.Mutation)) {
+			canvasManager.unfreeze();
+			for (const buf of mutationBuffers) if (buf.isFrozen()) buf.unfreeze();
+			else break;
+		}
+		if (inEmittingFrame) emit?.(eventProcessor(e), isCheckout);
+		else if (passEmitsToParent) {
+			const message = {
+				type: "rrweb",
+				event: eventProcessor(e),
+				origin: window.location.origin,
+				isCheckout
+			};
+			window.parent.postMessage(message, "*");
+		}
+		if (e.type === EventType.FullSnapshot) {
+			lastFullSnapshotEvent = e;
+			incrementalSnapshotCount = 0;
+		} else if (e.type === EventType.IncrementalSnapshot) {
+			if (e.data.source === IncrementalSource.Mutation && e.data.isAttachIframe) return;
+			incrementalSnapshotCount++;
+			const exceedCount = checkoutEveryNth && incrementalSnapshotCount >= checkoutEveryNth;
+			const exceedTime = checkoutEveryNms && e.timestamp - lastFullSnapshotEvent.timestamp > checkoutEveryNms;
+			if (exceedCount || exceedTime) takeFullSnapshot$1(true);
+		}
+	};
+	const wrappedMutationEmit = (m) => {
+		wrappedEmit({
+			type: EventType.IncrementalSnapshot,
+			data: {
+				source: IncrementalSource.Mutation,
+				...m
+			}
+		});
+	};
+	const wrappedScrollEmit = (p) => wrappedEmit({
+		type: EventType.IncrementalSnapshot,
+		data: {
+			source: IncrementalSource.Scroll,
+			...p
+		}
+	});
+	const wrappedCanvasMutationEmit = (p) => wrappedEmit({
+		type: EventType.IncrementalSnapshot,
+		data: {
+			source: IncrementalSource.CanvasMutation,
+			...p
+		}
+	});
+	const wrappedAdoptedStyleSheetEmit = (a) => wrappedEmit({
+		type: EventType.IncrementalSnapshot,
+		data: {
+			source: IncrementalSource.AdoptedStyleSheet,
+			...a
+		}
+	});
+	const stylesheetManager = new StylesheetManager({
+		mutationCb: wrappedMutationEmit,
+		adoptedStyleSheetCb: wrappedAdoptedStyleSheetEmit
+	});
+	const iframeManager = new IframeManager({
+		mirror,
+		mutationCb: wrappedMutationEmit,
+		stylesheetManager,
+		recordCrossOriginIframes,
+		wrappedEmit
+	});
+	/**
+	* Exposes mirror to the plugins
+	*/
+	for (const plugin of plugins || []) if (plugin.getMirror) plugin.getMirror({
+		nodeMirror: mirror,
+		crossOriginIframeMirror: iframeManager.crossOriginIframeMirror,
+		crossOriginIframeStyleMirror: iframeManager.crossOriginIframeStyleMirror
+	});
+	const processedNodeManager = new ProcessedNodeManager();
+	canvasManager = new CanvasManager({
+		recordCanvas,
+		mutationCb: wrappedCanvasMutationEmit,
+		win: window,
+		blockClass,
+		blockSelector,
+		mirror,
+		sampling: sampling.canvas,
+		dataURLOptions
+	});
+	const shadowDomManager = new ShadowDomManager({
+		mutationCb: wrappedMutationEmit,
+		scrollCb: wrappedScrollEmit,
+		bypassOptions: {
+			blockClass,
+			blockSelector,
+			maskTextClass,
+			maskTextSelector,
+			inlineStylesheet,
+			maskInputOptions,
+			dataURLOptions,
+			maskTextFn,
+			maskInputFn,
+			recordCanvas,
+			inlineImages,
+			sampling,
+			slimDOMOptions,
+			iframeManager,
+			stylesheetManager,
+			canvasManager,
+			keepIframeSrcFn,
+			processedNodeManager
+		},
+		mirror
+	});
+	takeFullSnapshot$1 = (isCheckout = false) => {
+		if (!recordDOM) return;
+		wrappedEmit({
+			type: EventType.Meta,
+			data: {
+				href: window.location.href,
+				width: getWindowWidth(),
+				height: getWindowHeight()
+			}
+		}, isCheckout);
+		stylesheetManager.reset();
+		shadowDomManager.init();
+		canvasManager.lock();
+		mutationBuffers.forEach((buf) => buf.lock());
+		const node = snapshot(document, {
+			mirror,
+			blockClass,
+			blockSelector,
+			maskTextClass,
+			maskTextSelector,
+			inlineStylesheet,
+			maskAllInputs: maskInputOptions,
+			maskTextFn,
+			maskInputFn,
+			slimDOM: slimDOMOptions,
+			dataURLOptions,
+			recordCanvas,
+			inlineImages,
+			onSerialize: (n) => {
+				if (isSerializedIframe(n, mirror)) iframeManager.addIframe(n);
+				if (isSerializedStylesheet(n, mirror)) stylesheetManager.trackLinkElement(n);
+				if (hasShadowRoot(n)) shadowDomManager.addShadowRoot(src_default$1.shadowRoot(n), document);
+			},
+			onIframeLoad: (iframe, childSn) => {
+				iframeManager.attachIframe(iframe, childSn);
+				shadowDomManager.observeAttachShadow(iframe);
+			},
+			onStylesheetLoad: (linkEl, childSn) => {
+				stylesheetManager.attachLinkElement(linkEl, childSn);
+			},
+			keepIframeSrcFn
+		});
+		if (!node) return console.warn("Failed to snapshot the document");
+		wrappedEmit({
+			type: EventType.FullSnapshot,
+			data: {
+				node,
+				initialOffset: getWindowScroll(window)
+			}
+		}, isCheckout);
+		canvasManager.unlock();
+		mutationBuffers.forEach((buf) => buf.unlock());
+		if (document.adoptedStyleSheets && document.adoptedStyleSheets.length > 0) stylesheetManager.adoptStyleSheets(document.adoptedStyleSheets, mirror.getId(document));
+	};
+	try {
+		const handlers = [];
+		const observe = (doc) => {
+			return callbackWrapper(initObservers)({
+				mutationCb: wrappedMutationEmit,
+				mousemoveCb: (positions, source) => wrappedEmit({
+					type: EventType.IncrementalSnapshot,
+					data: {
+						source,
+						positions
+					}
+				}),
+				mouseInteractionCb: (d) => wrappedEmit({
+					type: EventType.IncrementalSnapshot,
+					data: {
+						source: IncrementalSource.MouseInteraction,
+						...d
+					}
+				}),
+				scrollCb: wrappedScrollEmit,
+				viewportResizeCb: (d) => wrappedEmit({
+					type: EventType.IncrementalSnapshot,
+					data: {
+						source: IncrementalSource.ViewportResize,
+						...d
+					}
+				}),
+				inputCb: (v) => wrappedEmit({
+					type: EventType.IncrementalSnapshot,
+					data: {
+						source: IncrementalSource.Input,
+						...v
+					}
+				}),
+				mediaInteractionCb: (p) => wrappedEmit({
+					type: EventType.IncrementalSnapshot,
+					data: {
+						source: IncrementalSource.MediaInteraction,
+						...p
+					}
+				}),
+				styleSheetRuleCb: (r) => wrappedEmit({
+					type: EventType.IncrementalSnapshot,
+					data: {
+						source: IncrementalSource.StyleSheetRule,
+						...r
+					}
+				}),
+				styleDeclarationCb: (r) => wrappedEmit({
+					type: EventType.IncrementalSnapshot,
+					data: {
+						source: IncrementalSource.StyleDeclaration,
+						...r
+					}
+				}),
+				canvasMutationCb: wrappedCanvasMutationEmit,
+				fontCb: (p) => wrappedEmit({
+					type: EventType.IncrementalSnapshot,
+					data: {
+						source: IncrementalSource.Font,
+						...p
+					}
+				}),
+				selectionCb: (p) => {
+					wrappedEmit({
+						type: EventType.IncrementalSnapshot,
+						data: {
+							source: IncrementalSource.Selection,
+							...p
+						}
+					});
+				},
+				customElementCb: (c) => {
+					wrappedEmit({
+						type: EventType.IncrementalSnapshot,
+						data: {
+							source: IncrementalSource.CustomElement,
+							...c
+						}
+					});
+				},
+				blockClass,
+				ignoreClass,
+				ignoreSelector,
+				maskTextClass,
+				maskTextSelector,
+				maskInputOptions,
+				inlineStylesheet,
+				sampling,
+				recordDOM,
+				recordCanvas,
+				inlineImages,
+				userTriggeredOnInput,
+				collectFonts,
+				doc,
+				maskInputFn,
+				maskTextFn,
+				keepIframeSrcFn,
+				blockSelector,
+				slimDOMOptions,
+				dataURLOptions,
+				mirror,
+				iframeManager,
+				stylesheetManager,
+				shadowDomManager,
+				processedNodeManager,
+				canvasManager,
+				ignoreCSSAttributes,
+				plugins: plugins?.filter((p) => p.observer)?.map((p) => ({
+					observer: p.observer,
+					options: p.options,
+					callback: (payload) => wrappedEmit({
+						type: EventType.Plugin,
+						data: {
+							plugin: p.name,
+							payload
+						}
+					})
+				})) || []
+			}, hooks);
+		};
+		const iframeObservers = /* @__PURE__ */ new Map();
+		iframeManager.addLoadListener((iframeEl) => {
+			try {
+				const doc = iframeEl.contentDocument;
+				if (iframeObservers.has(doc)) return;
+				iframeObservers.set(doc, observe(doc));
+			} catch (error) {
+				console.warn(error);
+			}
+		});
+		iframeManager.addUnloadListener((doc) => {
+			const stopObserving = iframeObservers.get(doc);
+			if (!stopObserving) return;
+			iframeObservers.delete(doc);
+			stopObserving();
+			shadowDomManager.removeShadowRootsIn(doc);
+			mirror.removeNodeFromMap(doc);
+		});
+		const init = () => {
+			takeFullSnapshot$1();
+			handlers.push(observe(document));
+			recording = true;
+		};
+		if (["interactive", "complete"].includes(document.readyState)) init();
+		else {
+			handlers.push(on("DOMContentLoaded", () => {
+				wrappedEmit({
+					type: EventType.DomContentLoaded,
+					data: {}
+				});
+				if (recordAfter === "DOMContentLoaded") init();
+			}));
+			handlers.push(on("load", () => {
+				wrappedEmit({
+					type: EventType.Load,
+					data: {}
+				});
+				if (recordAfter === "load") init();
+			}, window));
+		}
+		return () => {
+			[...handlers, ...iframeObservers.values()].forEach((handler) => {
+				try {
+					handler();
+				} catch (error) {
+					/**
+					* https://github.com/rrweb-io/rrweb/pull/1695
+					* This error can occur in a known scenario:
+					* If an iframe is initially same-origin and observed, but later its 
+					location is changed in an opaque way to a cross-origin URL (perhaps within the iframe via its `document.location` or a redirect) 
+					* attempting to execute the handler in the stop record function will 
+					throw a "cannot access cross-origin frame" error.
+					* This error is expected and can be safely ignored.
+					*/
+					if (!String(error).toLowerCase().includes("cross-origin")) console.warn(error);
+				}
+			});
+			iframeObservers.clear();
+			iframeManager.destroy();
+			processedNodeManager.destroy();
+			shadowDomManager.reset();
+			canvasManager.reset();
+			recording = false;
+			unregisterErrorHandler();
+		};
+	} catch (error) {
+		console.warn(error);
+	}
+}
+record.addCustomEvent = (tag, payload) => {
+	if (!recording) throw new Error("please add custom event after start recording");
+	wrappedEmit({
+		type: EventType.Custom,
+		data: {
+			tag,
+			payload
+		}
+	});
+};
+record.addAnnotation = (annotation) => {
+	if (!recording) throw new Error("please add annotation after recording started");
+	wrappedEmit({
+		type: EventType.Annotation,
+		data: annotation
+	});
+};
+record.freezePage = () => {
+	canvasManager.freeze();
+	mutationBuffers.forEach((buf) => buf.freeze());
+};
+record.takeFullSnapshot = (isCheckout) => {
+	if (!recording) throw new Error("please take full snapshot after start recording");
+	takeFullSnapshot$1(isCheckout);
+};
+record.mirror = mirror;
+var __create = Object.create;
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getProtoOf = Object.getPrototypeOf;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __commonJSMin = (cb, mod) => () => (mod || (cb((mod = { exports: {} }).exports, mod, mod.exports), cb = null), mod.exports);
+var __copyProps = (to, from, except, desc) => {
+	if (from && typeof from === "object" || typeof from === "function") for (var keys = __getOwnPropNames(from), i = 0, n = keys.length, key; i < n; i++) {
+		key = keys[i];
+		if (!__hasOwnProp.call(to, key) && key !== except) __defProp(to, key, {
+			get: ((k) => from[k]).bind(null, key),
+			enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable
+		});
+	}
+	return to;
+};
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(isNodeMode || !mod || !mod.__esModule || !__hasOwnProp.call(mod, "default") ? __defProp(target, "default", {
+	value: mod,
+	enumerable: true
+}) : target, mod));
+var testableAccessors = {
+	Node: [
+		"childNodes",
+		"parentNode",
+		"parentElement",
+		"textContent",
+		"ownerDocument",
+		"firstChild",
+		"lastChild",
+		"nextSibling",
+		"previousSibling"
+	],
+	ShadowRoot: ["host", "styleSheets"],
+	Element: [
+		"shadowRoot",
+		"querySelector",
+		"querySelectorAll"
+	],
+	MutationObserver: []
+};
+var testableMethods = {
+	Node: ["contains", "getRootNode"],
+	ShadowRoot: ["getSelection"],
+	Element: [],
+	MutationObserver: ["constructor"]
+};
+var untaintedBasePrototype = {};
+var untaintedBaseIframeCleanup = {};
+var mutationObserverUsers = 0;
+function angularZoneUnpatchedAlternative(key) {
+	const angularUnpatchedVersionSymbol = globalThis?.Zone?.__symbol__?.(key);
+	if (angularUnpatchedVersionSymbol && globalThis[angularUnpatchedVersionSymbol]) return globalThis[angularUnpatchedVersionSymbol];
+	else return;
+}
+function getUntaintedPrototype(key) {
+	if (untaintedBasePrototype[key]) return untaintedBasePrototype[key];
+	const defaultPrototype = (angularZoneUnpatchedAlternative(key) || globalThis[key]).prototype;
+	const accessorNames = key in testableAccessors ? testableAccessors[key] : void 0;
+	const isUntaintedAccessors = Boolean(accessorNames && accessorNames.every((accessor) => Boolean(Object.getOwnPropertyDescriptor(defaultPrototype, accessor)?.get?.toString().includes("[native code]"))));
+	const methodNames = key in testableMethods ? testableMethods[key] : void 0;
+	const isUntaintedMethods = Boolean(methodNames && methodNames.every((method) => typeof defaultPrototype[method] === "function" && defaultPrototype[method]?.toString().includes("[native code]")));
+	if (isUntaintedAccessors && isUntaintedMethods) {
+		untaintedBasePrototype[key] = defaultPrototype;
+		return defaultPrototype;
+	}
+	let iframeEl;
+	try {
+		iframeEl = document.createElement("iframe");
+		iframeEl.style.display = "none";
+		document.body.appendChild(iframeEl);
+		const untaintedObject = iframeEl.contentWindow[key].prototype;
+		if (!untaintedObject) throw new Error("no prototype on untainted constructor");
+		const ua = navigator.userAgent;
+		if (ua.includes("Safari") && !ua.includes("Chrome")) {
+			iframeEl.classList.add("rr-block");
+			iframeEl.setAttribute("__rrwebUntaintedMutationObserver", "");
+			untaintedBaseIframeCleanup[key] = () => iframeEl?.remove();
+		} else iframeEl.remove();
+		untaintedBasePrototype[key] = untaintedObject;
+		return untaintedObject;
+	} catch {
+		iframeEl?.remove();
+		return defaultPrototype;
+	}
+}
+var untaintedAccessorCache = {};
+function getUntaintedAccessor(key, instance, accessor) {
+	const cached = untaintedAccessorCache[key]?.[accessor];
+	if (cached) return cached.call(instance);
+	const untaintedPrototype = getUntaintedPrototype(key);
+	const untaintedAccessor = Object.getOwnPropertyDescriptor(untaintedPrototype, accessor)?.get;
+	if (!untaintedAccessor) return instance[accessor];
+	(untaintedAccessorCache[key] ||= {})[accessor] = untaintedAccessor;
+	return untaintedAccessor.call(instance);
+}
+var untaintedMethodCache = {};
+function getUntaintedMethod(key, instance, method) {
+	const cacheKey = `${key}.${String(method)}`;
+	if (untaintedMethodCache[cacheKey]) return untaintedMethodCache[cacheKey].bind(instance);
+	const untaintedMethod = getUntaintedPrototype(key)[method];
+	if (typeof untaintedMethod !== "function") return instance[method];
+	untaintedMethodCache[cacheKey] = untaintedMethod;
+	return untaintedMethod.bind(instance);
+}
+function ownerDocument(n) {
+	return getUntaintedAccessor("Node", n, "ownerDocument");
+}
+function childNodes(n) {
+	return getUntaintedAccessor("Node", n, "childNodes");
+}
+function parentNode(n) {
+	return getUntaintedAccessor("Node", n, "parentNode");
+}
+function parentElement(n) {
+	return getUntaintedAccessor("Node", n, "parentElement");
+}
+function textContent(n) {
+	return getUntaintedAccessor("Node", n, "textContent");
+}
+function firstChild(n) {
+	return getUntaintedAccessor("Node", n, "firstChild");
+}
+function lastChild(n) {
+	return getUntaintedAccessor("Node", n, "lastChild");
+}
+function nextSibling(n) {
+	return getUntaintedAccessor("Node", n, "nextSibling");
+}
+function previousSibling(n) {
+	return getUntaintedAccessor("Node", n, "previousSibling");
+}
+function contains(n, other) {
+	return getUntaintedMethod("Node", n, "contains")(other);
+}
+function getRootNode(n) {
+	return getUntaintedMethod("Node", n, "getRootNode")();
+}
+function host(n) {
+	if (!n || !("host" in n)) return null;
+	return getUntaintedAccessor("ShadowRoot", n, "host");
+}
+function styleSheets(n) {
+	return n.styleSheets;
+}
+function shadowRoot(n) {
+	if (!n || !("shadowRoot" in n)) return null;
+	return getUntaintedAccessor("Element", n, "shadowRoot");
+}
+function querySelector(n, selectors) {
+	return getUntaintedAccessor("Element", n, "querySelector")(selectors);
+}
+function querySelectorAll(n, selectors) {
+	return getUntaintedAccessor("Element", n, "querySelectorAll")(selectors);
+}
+function mutationObserverCtor() {
+	const prototype = getUntaintedPrototype("MutationObserver");
+	mutationObserverUsers++;
+	let stopCalled = false;
+	return [prototype.constructor, () => {
+		if (stopCalled) return;
+		stopCalled = true;
+		if (--mutationObserverUsers !== 0) return;
+		const cleanup = untaintedBaseIframeCleanup["MutationObserver"];
+		if (!cleanup) return;
+		try {
+			cleanup();
+		} finally {
+			delete untaintedBasePrototype["MutationObserver"];
+			delete untaintedBaseIframeCleanup["MutationObserver"];
+		}
+	}];
+}
+var nowTimestamp = Date.now;
+if (!/*@__PURE__*/ /[1-9][0-9]{12}/.test(Date.now().toString())) nowTimestamp = () => (/* @__PURE__ */ new Date()).getTime();
+function patch(source, name, replacement) {
+	try {
+		if (!(name in source)) return () => {};
+		const original = source[name];
+		const wrapped = replacement(original);
+		if (typeof wrapped === "function") {
+			wrapped.prototype = wrapped.prototype || {};
+			Object.defineProperties(wrapped, { __rrweb_original__: {
+				enumerable: false,
+				value: original
+			} });
+		}
+		source[name] = wrapped;
+		return () => {
+			source[name] = original;
+		};
+	} catch {
+		return () => {};
+	}
+}
+var src_default = {
+	ownerDocument,
+	childNodes,
+	parentNode,
+	parentElement,
+	textContent,
+	firstChild,
+	lastChild,
+	nextSibling,
+	previousSibling,
+	contains,
+	getRootNode,
+	host,
+	styleSheets,
+	shadowRoot,
+	querySelector,
+	querySelectorAll,
+	nowTimestamp,
+	mutationObserverCtor,
+	patch
+};
 var Mirror$1 = class {
 	idNodeMap = /* @__PURE__ */ new Map();
 	nodeMetaMap = /* @__PURE__ */ new WeakMap();
@@ -5402,7 +8426,7 @@ var Mirror$1 = class {
 		const id = this.getId(n);
 		this.idNodeMap.delete(id);
 		if (n.childNodes) n.childNodes.forEach((childNode) => this.removeNodeFromMap(childNode));
-		const shadowRoot = src_default$1.shadowRoot(n);
+		const shadowRoot = src_default.shadowRoot(n);
 		if (shadowRoot) this.removeNodeFromMap(shadowRoot);
 	}
 	has(id) {
@@ -9498,7 +12522,7 @@ function removeChild(parent, child) {
 	child.parentNode = null;
 	return child;
 }
-var NodeType$2 = /* @__PURE__ */ function(NodeType) {
+var NodeType = /* @__PURE__ */ function(NodeType) {
 	NodeType[NodeType["PLACEHOLDER"] = 0] = "PLACEHOLDER";
 	NodeType[NodeType["ELEMENT_NODE"] = 1] = "ELEMENT_NODE";
 	NodeType[NodeType["ATTRIBUTE_NODE"] = 2] = "ATTRIBUTE_NODE";
@@ -9944,6 +12968,7 @@ var RRDocument = class RRDocument extends BaseRRDocument {
 	destroyTree() {
 		this.firstChild = null;
 		this.lastChild = null;
+		this.scrollData = null;
 		this.mirror.reset();
 	}
 	open() {
@@ -9995,19 +13020,19 @@ function getValidTagName(element) {
 function buildFromNode(node, rrdom, domMirror, parentRRNode) {
 	let rrNode;
 	switch (node.nodeType) {
-		case NodeType$2.DOCUMENT_NODE:
+		case NodeType.DOCUMENT_NODE:
 			if (parentRRNode && parentRRNode.nodeName === "IFRAME") rrNode = parentRRNode.contentDocument;
 			else {
 				rrNode = rrdom;
 				rrNode.compatMode = node.compatMode;
 			}
 			break;
-		case NodeType$2.DOCUMENT_TYPE_NODE: {
+		case NodeType.DOCUMENT_TYPE_NODE: {
 			const documentType = node;
 			rrNode = rrdom.createDocumentType(documentType.name, documentType.publicId, documentType.systemId);
 			break;
 		}
-		case NodeType$2.ELEMENT_NODE: {
+		case NodeType.ELEMENT_NODE: {
 			const elementNode = node;
 			const tagName = getValidTagName(elementNode);
 			rrNode = rrdom.createElement(tagName);
@@ -10021,16 +13046,16 @@ function buildFromNode(node, rrdom, domMirror, parentRRNode) {
 			*/
 			break;
 		}
-		case NodeType$2.TEXT_NODE:
+		case NodeType.TEXT_NODE:
 			rrNode = rrdom.createTextNode(node.textContent || "");
 			break;
-		case NodeType$2.CDATA_SECTION_NODE:
+		case NodeType.CDATA_SECTION_NODE:
 			rrNode = rrdom.createCDATASection(node.data);
 			break;
-		case NodeType$2.COMMENT_NODE:
+		case NodeType.COMMENT_NODE:
 			rrNode = rrdom.createComment(node.textContent || "");
 			break;
-		case NodeType$2.DOCUMENT_FRAGMENT_NODE:
+		case NodeType.DOCUMENT_FRAGMENT_NODE:
 			rrNode = parentRRNode.attachShadow({ mode: "open" });
 			break;
 		default: return null;
@@ -10056,7 +13081,7 @@ function buildFromDom(dom, domMirror = createMirror$1(), rrdom = new RRDocument(
 	function walk(node, parentRRNode) {
 		const rrNode = buildFromNode(node, rrdom, domMirror, parentRRNode);
 		if (rrNode === null) return;
-		if (parentRRNode?.nodeName !== "IFRAME" && node.nodeType !== NodeType$2.DOCUMENT_FRAGMENT_NODE) {
+		if (parentRRNode?.nodeName !== "IFRAME" && node.nodeType !== NodeType.DOCUMENT_FRAGMENT_NODE) {
 			parentRRNode?.appendChild(rrNode);
 			rrNode.parentNode = parentRRNode;
 			rrNode.parentElement = parentRRNode;
@@ -10064,8 +13089,8 @@ function buildFromDom(dom, domMirror = createMirror$1(), rrdom = new RRDocument(
 		if (node.nodeName === "IFRAME") {
 			const iframeDoc = node.contentDocument;
 			iframeDoc && walk(iframeDoc, rrNode);
-		} else if (node.nodeType === NodeType$2.DOCUMENT_NODE || node.nodeType === NodeType$2.ELEMENT_NODE || node.nodeType === NodeType$2.DOCUMENT_FRAGMENT_NODE) {
-			if (node.nodeType === NodeType$2.ELEMENT_NODE && node.shadowRoot) walk(node.shadowRoot, rrNode);
+		} else if (node.nodeType === NodeType.DOCUMENT_NODE || node.nodeType === NodeType.ELEMENT_NODE || node.nodeType === NodeType.DOCUMENT_FRAGMENT_NODE) {
+			if (node.nodeType === NodeType.ELEMENT_NODE && node.shadowRoot) walk(node.shadowRoot, rrNode);
 			node.childNodes.forEach((childNode) => walk(childNode, rrNode));
 		}
 	}
@@ -10165,3048 +13190,6 @@ function getDefaultSN(node, id) {
 		};
 	}
 }
-var testableAccessors = {
-	Node: [
-		"childNodes",
-		"parentNode",
-		"parentElement",
-		"textContent",
-		"ownerDocument",
-		"firstChild",
-		"lastChild",
-		"nextSibling",
-		"previousSibling"
-	],
-	ShadowRoot: ["host", "styleSheets"],
-	Element: [
-		"shadowRoot",
-		"querySelector",
-		"querySelectorAll"
-	],
-	MutationObserver: []
-};
-var testableMethods = {
-	Node: ["contains", "getRootNode"],
-	ShadowRoot: ["getSelection"],
-	Element: [],
-	MutationObserver: ["constructor"]
-};
-var untaintedBasePrototype = {};
-var untaintedBaseIframeCleanup = {};
-var mutationObserverUsers = 0;
-function angularZoneUnpatchedAlternative(key) {
-	const angularUnpatchedVersionSymbol = globalThis?.Zone?.__symbol__?.(key);
-	if (angularUnpatchedVersionSymbol && globalThis[angularUnpatchedVersionSymbol]) return globalThis[angularUnpatchedVersionSymbol];
-	else return;
-}
-function getUntaintedPrototype(key) {
-	if (untaintedBasePrototype[key]) return untaintedBasePrototype[key];
-	const defaultObj = angularZoneUnpatchedAlternative(key) || globalThis[key];
-	const defaultPrototype = defaultObj.prototype;
-	const accessorNames = key in testableAccessors ? testableAccessors[key] : void 0;
-	const isUntaintedAccessors = Boolean(accessorNames && accessorNames.every((accessor) => Boolean(Object.getOwnPropertyDescriptor(defaultPrototype, accessor)?.get?.toString().includes("[native code]"))));
-	const methodNames = key in testableMethods ? testableMethods[key] : void 0;
-	const isUntaintedMethods = Boolean(methodNames && methodNames.every((method) => typeof defaultPrototype[method] === "function" && defaultPrototype[method]?.toString().includes("[native code]")));
-	if (isUntaintedAccessors && isUntaintedMethods) {
-		untaintedBasePrototype[key] = defaultObj.prototype;
-		return defaultObj.prototype;
-	}
-	try {
-		const iframeEl = document.createElement("iframe");
-		iframeEl.style.display = "none";
-		document.body.appendChild(iframeEl);
-		const win = iframeEl.contentWindow;
-		if (!win) return defaultObj.prototype;
-		const untaintedObject = win[key].prototype;
-		if (!untaintedObject) {
-			iframeEl.remove();
-			return defaultPrototype;
-		}
-		const ua = navigator.userAgent;
-		if (ua.includes("Safari") && !ua.includes("Chrome")) {
-			iframeEl.classList.add("rr-block");
-			iframeEl.setAttribute("__rrwebUntaintedMutationObserver", "");
-			untaintedBaseIframeCleanup[key] = () => iframeEl.remove();
-		} else iframeEl.remove();
-		return untaintedBasePrototype[key] = untaintedObject;
-	} catch {
-		return defaultPrototype;
-	}
-}
-var untaintedAccessorCache = {};
-function getUntaintedAccessor(key, instance, accessor) {
-	const cached = untaintedAccessorCache[key]?.[accessor];
-	if (cached) return cached.call(instance);
-	const untaintedPrototype = getUntaintedPrototype(key);
-	const untaintedAccessor = Object.getOwnPropertyDescriptor(untaintedPrototype, accessor)?.get;
-	if (!untaintedAccessor) return instance[accessor];
-	(untaintedAccessorCache[key] ||= {})[accessor] = untaintedAccessor;
-	return untaintedAccessor.call(instance);
-}
-var untaintedMethodCache = {};
-function getUntaintedMethod(key, instance, method) {
-	const cacheKey = `${key}.${String(method)}`;
-	if (untaintedMethodCache[cacheKey]) return untaintedMethodCache[cacheKey].bind(instance);
-	const untaintedMethod = getUntaintedPrototype(key)[method];
-	if (typeof untaintedMethod !== "function") return instance[method];
-	untaintedMethodCache[cacheKey] = untaintedMethod;
-	return untaintedMethod.bind(instance);
-}
-function ownerDocument(n) {
-	return getUntaintedAccessor("Node", n, "ownerDocument");
-}
-function childNodes(n) {
-	return getUntaintedAccessor("Node", n, "childNodes");
-}
-function parentNode(n) {
-	return getUntaintedAccessor("Node", n, "parentNode");
-}
-function parentElement(n) {
-	return getUntaintedAccessor("Node", n, "parentElement");
-}
-function textContent(n) {
-	return getUntaintedAccessor("Node", n, "textContent");
-}
-function firstChild(n) {
-	return getUntaintedAccessor("Node", n, "firstChild");
-}
-function lastChild(n) {
-	return getUntaintedAccessor("Node", n, "lastChild");
-}
-function nextSibling(n) {
-	return getUntaintedAccessor("Node", n, "nextSibling");
-}
-function previousSibling(n) {
-	return getUntaintedAccessor("Node", n, "previousSibling");
-}
-function contains(n, other) {
-	return getUntaintedMethod("Node", n, "contains")(other);
-}
-function getRootNode(n) {
-	return getUntaintedMethod("Node", n, "getRootNode")();
-}
-function host(n) {
-	if (!n || !("host" in n)) return null;
-	return getUntaintedAccessor("ShadowRoot", n, "host");
-}
-function styleSheets(n) {
-	return n.styleSheets;
-}
-function shadowRoot(n) {
-	if (!n || !("shadowRoot" in n)) return null;
-	return getUntaintedAccessor("Element", n, "shadowRoot");
-}
-function querySelector(n, selectors) {
-	return getUntaintedAccessor("Element", n, "querySelector")(selectors);
-}
-function querySelectorAll(n, selectors) {
-	return getUntaintedAccessor("Element", n, "querySelectorAll")(selectors);
-}
-function mutationObserverCtor() {
-	const prototype = getUntaintedPrototype("MutationObserver");
-	mutationObserverUsers++;
-	let stopCalled = false;
-	return [prototype.constructor, () => {
-		if (stopCalled) return;
-		stopCalled = true;
-		if (--mutationObserverUsers !== 0) return;
-		const cleanup = untaintedBaseIframeCleanup["MutationObserver"];
-		if (!cleanup) return;
-		try {
-			cleanup();
-		} finally {
-			delete untaintedBasePrototype["MutationObserver"];
-			delete untaintedBaseIframeCleanup["MutationObserver"];
-		}
-	}];
-}
-var nowTimestamp = Date.now;
-if (!/*@__PURE__*/ /[1-9][0-9]{12}/.test(Date.now().toString())) nowTimestamp = () => (/* @__PURE__ */ new Date()).getTime();
-function patch(source, name, replacement) {
-	try {
-		if (!(name in source)) return () => {};
-		const original = source[name];
-		const wrapped = replacement(original);
-		if (typeof wrapped === "function") {
-			wrapped.prototype = wrapped.prototype || {};
-			Object.defineProperties(wrapped, { __rrweb_original__: {
-				enumerable: false,
-				value: original
-			} });
-		}
-		source[name] = wrapped;
-		return () => {
-			source[name] = original;
-		};
-	} catch {
-		return () => {};
-	}
-}
-var src_default = {
-	ownerDocument,
-	childNodes,
-	parentNode,
-	parentElement,
-	textContent,
-	firstChild,
-	lastChild,
-	nextSibling,
-	previousSibling,
-	contains,
-	getRootNode,
-	host,
-	styleSheets,
-	shadowRoot,
-	querySelector,
-	querySelectorAll,
-	nowTimestamp,
-	mutationObserverCtor,
-	patch
-};
-function on(type, fn, target = document) {
-	const options = {
-		capture: true,
-		passive: true
-	};
-	target.addEventListener(type, fn, options);
-	return () => target.removeEventListener(type, fn, options);
-}
-var DEPARTED_MIRROR_ACCESS_WARNING = "Please stop import mirror directly. Instead of that,\r\nnow you can use replayer.getMirror() to access the mirror instance of a replayer,\r\nor you can use record.mirror to access the mirror instance during recording.";
-/** @deprecated */
-var _mirror = {
-	map: {},
-	getId() {
-		console.error(DEPARTED_MIRROR_ACCESS_WARNING);
-		return -1;
-	},
-	getNode() {
-		console.error(DEPARTED_MIRROR_ACCESS_WARNING);
-		return null;
-	},
-	removeNodeFromMap() {
-		console.error(DEPARTED_MIRROR_ACCESS_WARNING);
-	},
-	has() {
-		console.error(DEPARTED_MIRROR_ACCESS_WARNING);
-		return false;
-	},
-	reset() {
-		console.error(DEPARTED_MIRROR_ACCESS_WARNING);
-	}
-};
-if (typeof window !== "undefined" && window.Proxy && window.Reflect) _mirror = new Proxy(_mirror, { get(target, prop, receiver) {
-	if (prop === "map") console.error(DEPARTED_MIRROR_ACCESS_WARNING);
-	return Reflect.get(target, prop, receiver);
-} });
-function throttle(func, wait, options = {}) {
-	let timeout = null;
-	let previous = 0;
-	return function(...args) {
-		const now = Date.now();
-		if (!previous && options.leading === false) previous = now;
-		const remaining = wait - (now - previous);
-		const context = this;
-		if (remaining <= 0 || remaining > wait) {
-			if (timeout) {
-				clearTimeout(timeout);
-				timeout = null;
-			}
-			previous = now;
-			func.apply(context, args);
-		} else if (!timeout && options.trailing !== false) timeout = setTimeout(() => {
-			previous = options.leading === false ? 0 : Date.now();
-			timeout = null;
-			func.apply(context, args);
-		}, remaining);
-	};
-}
-function hookSetter(target, key, d, isRevoked, win = window) {
-	const original = win.Object.getOwnPropertyDescriptor(target, key);
-	win.Object.defineProperty(target, key, isRevoked ? d : { set(value) {
-		setTimeout(() => {
-			d.set.call(this, value);
-		}, 0);
-		if (original && original.set) original.set.call(this, value);
-	} });
-	return () => hookSetter(target, key, original || {}, true);
-}
-function getWindowScroll(win) {
-	const doc = win.document;
-	return {
-		left: doc.scrollingElement ? doc.scrollingElement.scrollLeft : win.pageXOffset !== void 0 ? win.pageXOffset : doc.documentElement.scrollLeft || doc?.body && src_default.parentElement(doc.body)?.scrollLeft || doc?.body?.scrollLeft || 0,
-		top: doc.scrollingElement ? doc.scrollingElement.scrollTop : win.pageYOffset !== void 0 ? win.pageYOffset : doc?.documentElement.scrollTop || doc?.body && src_default.parentElement(doc.body)?.scrollTop || doc?.body?.scrollTop || 0
-	};
-}
-function getWindowHeight() {
-	return window.innerHeight || document.documentElement && document.documentElement.clientHeight || document.body && document.body.clientHeight;
-}
-function getWindowWidth() {
-	return window.innerWidth || document.documentElement && document.documentElement.clientWidth || document.body && document.body.clientWidth;
-}
-/**
-* Returns the given node as an HTMLElement if it is one, otherwise the parent node as an HTMLElement
-* @param node - node to check
-* @returns HTMLElement or null
-*/
-function closestElementOfNode(node) {
-	if (!node) return null;
-	return node.nodeType === node.ELEMENT_NODE ? node : src_default.parentElement(node);
-}
-/**
-* Checks if the given element set to be blocked by rrweb
-* @param node - node to check
-* @param blockClass - class name to check
-* @param blockSelector - css selectors to check
-* @param checkAncestors - whether to search through parent nodes for the block class
-* @returns true/false if the node was blocked or not
-*/
-function isBlocked(node, blockClass, blockSelector, checkAncestors) {
-	if (!node) return false;
-	const el = closestElementOfNode(node);
-	if (!el) return false;
-	try {
-		if (typeof blockClass === "string") {
-			if (el.classList.contains(blockClass)) return true;
-			if (checkAncestors && el.closest("." + blockClass) !== null) return true;
-		} else if (classMatchesRegex(el, blockClass, checkAncestors)) return true;
-	} catch (e) {}
-	if (blockSelector) {
-		if (el.matches(blockSelector)) return true;
-		if (checkAncestors && el.closest(blockSelector) !== null) return true;
-	}
-	return false;
-}
-function isSerialized(n, mirror) {
-	return mirror.getId(n) !== -1;
-}
-function isIgnored(n, mirror, slimDOMOptions) {
-	if (n.tagName === "TITLE" && slimDOMOptions.headTitleMutations) return true;
-	return mirror.getId(n) === -2;
-}
-function isAncestorRemoved(target, mirror) {
-	if (isShadowRoot(target)) return false;
-	const id = mirror.getId(target);
-	if (!mirror.has(id)) return true;
-	const parent = src_default.parentNode(target);
-	if (parent && parent.nodeType === target.DOCUMENT_NODE) return false;
-	if (!parent) return true;
-	return isAncestorRemoved(parent, mirror);
-}
-function legacy_isTouchEvent(event) {
-	return Boolean(event.changedTouches);
-}
-function polyfill$1(win = window) {
-	if ("NodeList" in win && !win.NodeList.prototype.forEach) win.NodeList.prototype.forEach = Array.prototype.forEach;
-	if ("DOMTokenList" in win && !win.DOMTokenList.prototype.forEach) win.DOMTokenList.prototype.forEach = Array.prototype.forEach;
-}
-function queueToResolveTrees(queue) {
-	const queueNodeMap = {};
-	const putIntoMap = (m, parent) => {
-		const nodeInTree = {
-			value: m,
-			parent,
-			children: []
-		};
-		queueNodeMap[m.node.id] = nodeInTree;
-		return nodeInTree;
-	};
-	const queueNodeTrees = [];
-	for (const mutation of queue) {
-		const { nextId, parentId } = mutation;
-		if (nextId && nextId in queueNodeMap) {
-			const nextInTree = queueNodeMap[nextId];
-			if (nextInTree.parent) {
-				const idx = nextInTree.parent.children.indexOf(nextInTree);
-				nextInTree.parent.children.splice(idx, 0, putIntoMap(mutation, nextInTree.parent));
-			} else {
-				const idx = queueNodeTrees.indexOf(nextInTree);
-				queueNodeTrees.splice(idx, 0, putIntoMap(mutation, null));
-			}
-			continue;
-		}
-		if (parentId in queueNodeMap) {
-			const parentInTree = queueNodeMap[parentId];
-			parentInTree.children.push(putIntoMap(mutation, parentInTree));
-			continue;
-		}
-		queueNodeTrees.push(putIntoMap(mutation, null));
-	}
-	return queueNodeTrees;
-}
-function iterateResolveTree(tree, cb) {
-	cb(tree.value);
-	/**
-	* The resolve tree was designed to reflect the DOM layout,
-	* but we need append next sibling first, so we do a reverse
-	* loop here.
-	*/
-	for (let i = tree.children.length - 1; i >= 0; i--) iterateResolveTree(tree.children[i], cb);
-}
-function isSerializedIframe(n, mirror) {
-	return Boolean(n.nodeName === "IFRAME" && mirror.getMeta(n));
-}
-function isSerializedStylesheet(n, mirror) {
-	return Boolean(n.nodeName === "LINK" && n.nodeType === n.ELEMENT_NODE && n.getAttribute && n.getAttribute("rel") === "stylesheet" && mirror.getMeta(n));
-}
-function getBaseDimension(node, rootIframe) {
-	const frameElement = node.ownerDocument?.defaultView?.frameElement;
-	if (!frameElement || frameElement === rootIframe) return {
-		x: 0,
-		y: 0,
-		relativeScale: 1,
-		absoluteScale: 1
-	};
-	const frameDimension = frameElement.getBoundingClientRect();
-	const frameBaseDimension = getBaseDimension(frameElement, rootIframe);
-	const relativeScale = frameDimension.height / frameElement.clientHeight;
-	return {
-		x: frameDimension.x * frameBaseDimension.relativeScale + frameBaseDimension.x,
-		y: frameDimension.y * frameBaseDimension.relativeScale + frameBaseDimension.y,
-		relativeScale,
-		absoluteScale: frameBaseDimension.absoluteScale * relativeScale
-	};
-}
-function hasShadowRoot(n) {
-	if (!n) return false;
-	if (n instanceof BaseRRNode && "shadowRoot" in n) return Boolean(n.shadowRoot);
-	return Boolean(src_default.shadowRoot(n));
-}
-/**
-* Traverses a CSSRuleList to find a nested rule at the given position.
-*
-* Returns null instead of throwing if the rule doesn't exist. This is important
-* because during replay:
-* - StyleDeclaration events may reference rules added dynamically that don't
-*   exist yet due to timing/ordering issues
-* - StyleSheetRule events that create rules may not have been processed yet
-* - Constructed/adopted stylesheets may not be fully synchronized
-*
-* @param rules - The CSSRuleList to traverse
-* @param position - Array of indices, e.g., [0, 1, 0] for rules[0].cssRules[1].cssRules[0]
-* @returns The nested rule, or null if not found
-*/
-function getNestedRule(rules, position) {
-	const rule = rules?.[position[0]];
-	if (!rule) return null;
-	if (position.length === 1) return rule;
-	else return getNestedRule(rule.cssRules, position.slice(1));
-}
-function getPositionsAndIndex(nestedIndex) {
-	const positions = [...nestedIndex];
-	return {
-		positions,
-		index: positions.pop()
-	};
-}
-/**
-* Returns the latest mutation in the queue for each node.
-* @param mutations - mutations The text mutations to filter.
-* @returns The filtered text mutations.
-*/
-function uniqueTextMutations(mutations) {
-	const idSet = /* @__PURE__ */ new Set();
-	const uniqueMutations = [];
-	for (let i = mutations.length; i--;) {
-		const mutation = mutations[i];
-		if (!idSet.has(mutation.id)) {
-			uniqueMutations.push(mutation);
-			idSet.add(mutation.id);
-		}
-	}
-	return uniqueMutations;
-}
-var StyleSheetMirror = class {
-	id = 1;
-	styleIDMap = /* @__PURE__ */ new WeakMap();
-	idStyleMap = /* @__PURE__ */ new Map();
-	getId(stylesheet) {
-		return this.styleIDMap.get(stylesheet) ?? -1;
-	}
-	has(stylesheet) {
-		return this.styleIDMap.has(stylesheet);
-	}
-	/**
-	* @returns If the stylesheet is in the mirror, returns the id of the stylesheet. If not, return the new assigned id.
-	*/
-	add(stylesheet, id) {
-		if (this.has(stylesheet)) return this.getId(stylesheet);
-		let newId;
-		if (id === void 0) newId = this.id++;
-		else newId = id;
-		this.styleIDMap.set(stylesheet, newId);
-		this.idStyleMap.set(newId, stylesheet);
-		return newId;
-	}
-	getStyle(id) {
-		return this.idStyleMap.get(id) || null;
-	}
-	reset() {
-		this.styleIDMap = /* @__PURE__ */ new WeakMap();
-		this.idStyleMap = /* @__PURE__ */ new Map();
-		this.id = 1;
-	}
-	generateId() {
-		return this.id++;
-	}
-};
-/**
-* Get the direct shadow host of a node in shadow dom. Returns null if it is not in a shadow dom.
-*/
-function getShadowHost(n) {
-	let shadowHost = null;
-	if ("getRootNode" in n && src_default.getRootNode(n)?.nodeType === Node.DOCUMENT_FRAGMENT_NODE && src_default.host(src_default.getRootNode(n))) shadowHost = src_default.host(src_default.getRootNode(n));
-	return shadowHost;
-}
-/**
-* Get the root shadow host of a node in nested shadow doms. Returns the node itself if it is not in a shadow dom.
-*/
-function getRootShadowHost(n) {
-	let rootShadowHost = n;
-	let shadowHost;
-	while (shadowHost = getShadowHost(rootShadowHost)) rootShadowHost = shadowHost;
-	return rootShadowHost;
-}
-function shadowHostInDom(n) {
-	const doc = src_default.ownerDocument(n);
-	if (!doc) return false;
-	const shadowHost = getRootShadowHost(n);
-	return src_default.contains(doc, shadowHost);
-}
-function inDom(n) {
-	const doc = src_default.ownerDocument(n);
-	if (!doc) return false;
-	return src_default.contains(doc, n) || shadowHostInDom(n);
-}
-var EventType = /* @__PURE__ */ function(EventType) {
-	EventType[EventType["DomContentLoaded"] = 0] = "DomContentLoaded";
-	EventType[EventType["Load"] = 1] = "Load";
-	EventType[EventType["FullSnapshot"] = 2] = "FullSnapshot";
-	EventType[EventType["IncrementalSnapshot"] = 3] = "IncrementalSnapshot";
-	EventType[EventType["Meta"] = 4] = "Meta";
-	EventType[EventType["Custom"] = 5] = "Custom";
-	EventType[EventType["Plugin"] = 6] = "Plugin";
-	EventType[EventType["Asset"] = 7] = "Asset";
-	EventType[EventType["Annotation"] = 8] = "Annotation";
-	return EventType;
-}({});
-var IncrementalSource = /* @__PURE__ */ function(IncrementalSource) {
-	IncrementalSource[IncrementalSource["Mutation"] = 0] = "Mutation";
-	IncrementalSource[IncrementalSource["MouseMove"] = 1] = "MouseMove";
-	IncrementalSource[IncrementalSource["MouseInteraction"] = 2] = "MouseInteraction";
-	IncrementalSource[IncrementalSource["Scroll"] = 3] = "Scroll";
-	IncrementalSource[IncrementalSource["ViewportResize"] = 4] = "ViewportResize";
-	IncrementalSource[IncrementalSource["Input"] = 5] = "Input";
-	IncrementalSource[IncrementalSource["TouchMove"] = 6] = "TouchMove";
-	IncrementalSource[IncrementalSource["MediaInteraction"] = 7] = "MediaInteraction";
-	IncrementalSource[IncrementalSource["StyleSheetRule"] = 8] = "StyleSheetRule";
-	IncrementalSource[IncrementalSource["CanvasMutation"] = 9] = "CanvasMutation";
-	IncrementalSource[IncrementalSource["Font"] = 10] = "Font";
-	IncrementalSource[IncrementalSource["Log"] = 11] = "Log";
-	IncrementalSource[IncrementalSource["Drag"] = 12] = "Drag";
-	IncrementalSource[IncrementalSource["StyleDeclaration"] = 13] = "StyleDeclaration";
-	IncrementalSource[IncrementalSource["Selection"] = 14] = "Selection";
-	IncrementalSource[IncrementalSource["AdoptedStyleSheet"] = 15] = "AdoptedStyleSheet";
-	IncrementalSource[IncrementalSource["CustomElement"] = 16] = "CustomElement";
-	return IncrementalSource;
-}({});
-var MouseInteractions = /* @__PURE__ */ function(MouseInteractions) {
-	MouseInteractions[MouseInteractions["MouseUp"] = 0] = "MouseUp";
-	MouseInteractions[MouseInteractions["MouseDown"] = 1] = "MouseDown";
-	MouseInteractions[MouseInteractions["Click"] = 2] = "Click";
-	MouseInteractions[MouseInteractions["ContextMenu"] = 3] = "ContextMenu";
-	MouseInteractions[MouseInteractions["DblClick"] = 4] = "DblClick";
-	MouseInteractions[MouseInteractions["Focus"] = 5] = "Focus";
-	MouseInteractions[MouseInteractions["Blur"] = 6] = "Blur";
-	MouseInteractions[MouseInteractions["TouchStart"] = 7] = "TouchStart";
-	MouseInteractions[MouseInteractions["TouchMove_Departed"] = 8] = "TouchMove_Departed";
-	MouseInteractions[MouseInteractions["TouchEnd"] = 9] = "TouchEnd";
-	MouseInteractions[MouseInteractions["TouchCancel"] = 10] = "TouchCancel";
-	return MouseInteractions;
-}({});
-var PointerTypes = /* @__PURE__ */ function(PointerTypes) {
-	PointerTypes[PointerTypes["Mouse"] = 0] = "Mouse";
-	PointerTypes[PointerTypes["Pen"] = 1] = "Pen";
-	PointerTypes[PointerTypes["Touch"] = 2] = "Touch";
-	return PointerTypes;
-}({});
-var CanvasContext = /* @__PURE__ */ function(CanvasContext) {
-	CanvasContext[CanvasContext["2D"] = 0] = "2D";
-	CanvasContext[CanvasContext["WebGL"] = 1] = "WebGL";
-	CanvasContext[CanvasContext["WebGL2"] = 2] = "WebGL2";
-	return CanvasContext;
-}({});
-var MediaInteractions = /* @__PURE__ */ function(MediaInteractions) {
-	MediaInteractions[MediaInteractions["Play"] = 0] = "Play";
-	MediaInteractions[MediaInteractions["Pause"] = 1] = "Pause";
-	MediaInteractions[MediaInteractions["Seeked"] = 2] = "Seeked";
-	MediaInteractions[MediaInteractions["VolumeChange"] = 3] = "VolumeChange";
-	MediaInteractions[MediaInteractions["RateChange"] = 4] = "RateChange";
-	return MediaInteractions;
-}({});
-var ReplayerEvents = /* @__PURE__ */ function(ReplayerEvents) {
-	ReplayerEvents["Start"] = "start";
-	ReplayerEvents["Pause"] = "pause";
-	/**
-	* @deprecated use Play instead
-	*/
-	ReplayerEvents["Resume"] = "resume";
-	ReplayerEvents["Resize"] = "resize";
-	ReplayerEvents["Finish"] = "finish";
-	ReplayerEvents["FullsnapshotRebuilded"] = "fullsnapshot-rebuilded";
-	ReplayerEvents["LoadStylesheetStart"] = "load-stylesheet-start";
-	ReplayerEvents["LoadStylesheetEnd"] = "load-stylesheet-end";
-	ReplayerEvents["SkipStart"] = "skip-start";
-	ReplayerEvents["SkipEnd"] = "skip-end";
-	ReplayerEvents["MouseInteraction"] = "mouse-interaction";
-	ReplayerEvents["EventCast"] = "event-cast";
-	ReplayerEvents["CustomEvent"] = "custom-event";
-	ReplayerEvents["Annotation"] = "annotation";
-	ReplayerEvents["Flush"] = "flush";
-	ReplayerEvents["StateChange"] = "state-change";
-	ReplayerEvents["PlayBack"] = "play-back";
-	ReplayerEvents["Destroy"] = "destroy";
-	return ReplayerEvents;
-}({});
-var NodeType = /* @__PURE__ */ function(NodeType) {
-	NodeType[NodeType["Document"] = 0] = "Document";
-	NodeType[NodeType["DocumentType"] = 1] = "DocumentType";
-	NodeType[NodeType["Element"] = 2] = "Element";
-	NodeType[NodeType["Text"] = 3] = "Text";
-	NodeType[NodeType["CDATA"] = 4] = "CDATA";
-	NodeType[NodeType["Comment"] = 5] = "Comment";
-	return NodeType;
-}({});
-var moveKey = (id, parentId) => `${id}@${parentId}`;
-/**
-* controls behaviour of a MutationObserver
-*/
-var MutationBuffer = class {
-	frozen = false;
-	locked = false;
-	texts = [];
-	attributes = [];
-	attributeMap = /* @__PURE__ */ new WeakMap();
-	removes = [];
-	mapRemoves = [];
-	movedMap = {};
-	/**
-	* the browser MutationObserver emits multiple mutations after
-	* a delay for performance reasons, making tracing added nodes hard
-	* in our `processMutations` callback function.
-	* For example, if we append an element el_1 into body, and then append
-	* another element el_2 into el_1, these two mutations may be passed to the
-	* callback function together when the two operations were done.
-	* Generally we need to trace child nodes of newly added nodes, but in this
-	* case if we count el_2 as el_1's child node in the first mutation record,
-	* then we will count el_2 again in the second mutation record which was
-	* duplicated.
-	* To avoid of duplicate counting added nodes, we use a Set to store
-	* added nodes and its child nodes during iterate mutation records. Then
-	* collect added nodes from the Set which have no duplicate copy. But
-	* this also causes newly added nodes will not be serialized with id ASAP,
-	* which means all the id related calculation should be lazy too.
-	*/
-	addedSet = /* @__PURE__ */ new Set();
-	movedSet = /* @__PURE__ */ new Set();
-	droppedSet = /* @__PURE__ */ new Set();
-	removesSubTreeCache = /* @__PURE__ */ new Set();
-	mutationCb;
-	blockClass;
-	blockSelector;
-	maskTextClass;
-	maskTextSelector;
-	inlineStylesheet;
-	maskInputOptions;
-	maskTextFn;
-	maskInputFn;
-	keepIframeSrcFn;
-	recordCanvas;
-	inlineImages;
-	slimDOMOptions;
-	dataURLOptions;
-	doc;
-	mirror;
-	iframeManager;
-	stylesheetManager;
-	shadowDomManager;
-	processedNodeManager;
-	unattachedDoc;
-	init(options) {
-		[
-			"mutationCb",
-			"blockClass",
-			"blockSelector",
-			"maskTextClass",
-			"maskTextSelector",
-			"inlineStylesheet",
-			"maskInputOptions",
-			"maskTextFn",
-			"maskInputFn",
-			"keepIframeSrcFn",
-			"recordCanvas",
-			"inlineImages",
-			"slimDOMOptions",
-			"dataURLOptions",
-			"doc",
-			"mirror",
-			"iframeManager",
-			"stylesheetManager",
-			"shadowDomManager",
-			"processedNodeManager"
-		].forEach((key) => {
-			this[key] = options[key];
-		});
-	}
-	freeze() {
-		this.frozen = true;
-	}
-	unfreeze() {
-		this.frozen = false;
-		this.emit();
-	}
-	isFrozen() {
-		return this.frozen;
-	}
-	lock() {
-		this.locked = true;
-	}
-	unlock() {
-		this.locked = false;
-		this.emit();
-	}
-	processMutations = (mutations) => {
-		mutations.forEach(this.processMutation);
-		this.emit();
-	};
-	emit = () => {
-		if (this.frozen || this.locked) return;
-		const adds = [];
-		const addedIds = /* @__PURE__ */ new Set();
-		while (this.mapRemoves.length) this.mirror.removeNodeFromMap(this.mapRemoves.shift());
-		for (const n of this.movedSet) {
-			const parentNode = src_default.parentNode(n);
-			if (this.removesSubTreeCache.has(parentNode) && !this.movedSet.has(parentNode)) continue;
-			this.addedSet.add(n);
-		}
-		let n = null;
-		let parentNode = null;
-		let parentId = -1;
-		let nextSibling = null;
-		let ancestorBad = false;
-		const missingParents = /* @__PURE__ */ new Set();
-		const iter = this.addedSet.values();
-		let curr = iter.next();
-		while (this.addedSet.size) {
-			if (n !== null && this.addedSet.has(src_default.previousSibling(n))) {
-				nextSibling = n;
-				n = src_default.previousSibling(n);
-			} else {
-				if (!this.addedSet.has(curr.value)) curr = iter.next();
-				n = curr.value;
-				while (true) {
-					parentNode = src_default.parentNode(n);
-					if (this.addedSet.has(parentNode)) {
-						n = parentNode;
-						continue;
-					}
-					break;
-				}
-				if (missingParents.has(parentNode)) parentNode = null;
-				else if (parentNode) {
-					if (!inDom(parentNode)) ancestorBad = true;
-					else {
-						ancestorBad = isSelfOrAncestorInSet(this.droppedSet, parentNode) || this.removesSubTreeCache.has(parentNode);
-						if (ancestorBad && isSelfOrAncestorInSet(this.movedSet, n)) ancestorBad = false;
-					}
-					if (this.addedSet.has(src_default.lastChild(parentNode))) {
-						n = src_default.lastChild(parentNode);
-						nextSibling = null;
-					} else while (true) {
-						nextSibling = src_default.nextSibling(n);
-						if (this.addedSet.has(nextSibling)) {
-							n = nextSibling;
-							continue;
-						}
-						break;
-					}
-					parentId = isShadowRoot(parentNode) ? this.mirror.getId(getShadowHost(n)) : this.mirror.getId(parentNode);
-					if (parentId === -1 && parentNode.nodeType === Node.DOCUMENT_FRAGMENT_NODE) {
-						const shadowHost = src_default.host(parentNode);
-						parentId = this.mirror.getId(shadowHost);
-					}
-				}
-			}
-			this.addedSet.delete(n);
-			if (!parentNode || parentId === -1) {
-				missingParents.add(n);
-				continue;
-			} else if (ancestorBad) {
-				this.droppedSet.add(n);
-				continue;
-			}
-			let cssCaptured = false;
-			if (n.nodeType === Node.TEXT_NODE) {
-				const parentTag = parentNode.tagName;
-				if (parentTag === "TEXTAREA") continue;
-				else if (parentTag === "STYLE" && addedIds.has(parentId)) cssCaptured = true;
-			}
-			let nextId = nextSibling ? this.mirror.getId(nextSibling) : null;
-			while (nextId === -2) {
-				nextSibling = nextSibling && src_default.nextSibling(nextSibling);
-				nextId = nextSibling && this.mirror.getId(nextSibling);
-			}
-			if (nextId === -1) {
-				console.warn("Couldn't record new node. Couldn't find mirror id for nextSibling:", nextSibling);
-				n = null;
-				continue;
-			}
-			const sn = serializeNodeWithId(n, {
-				doc: this.doc,
-				mirror: this.mirror,
-				blockClass: this.blockClass,
-				blockSelector: this.blockSelector,
-				maskTextClass: this.maskTextClass,
-				maskTextSelector: this.maskTextSelector,
-				skipChild: true,
-				newlyAddedElement: true,
-				inlineStylesheet: this.inlineStylesheet,
-				maskInputOptions: this.maskInputOptions,
-				maskTextFn: this.maskTextFn,
-				maskInputFn: this.maskInputFn,
-				slimDOMOptions: this.slimDOMOptions,
-				dataURLOptions: this.dataURLOptions,
-				recordCanvas: this.recordCanvas,
-				inlineImages: this.inlineImages,
-				onSerialize: (currentN) => {
-					if (isSerializedIframe(currentN, this.mirror)) this.iframeManager.addIframe(currentN);
-					if (isSerializedStylesheet(currentN, this.mirror)) this.stylesheetManager.trackLinkElement(currentN);
-					if (hasShadowRoot(n)) this.shadowDomManager.addShadowRoot(src_default.shadowRoot(n), this.doc);
-				},
-				onIframeLoad: (iframe, childSn) => {
-					this.iframeManager.attachIframe(iframe, childSn);
-					this.shadowDomManager.observeAttachShadow(iframe);
-				},
-				onStylesheetLoad: (link, childSn) => {
-					this.stylesheetManager.attachLinkElement(link, childSn);
-				},
-				cssCaptured
-			});
-			if (sn) {
-				adds.push({
-					parentId,
-					nextId,
-					node: sn
-				});
-				addedIds.add(sn.id);
-			}
-		}
-		const payload = {
-			texts: this.texts.map((text) => {
-				const n = text.node;
-				const parent = src_default.parentNode(n);
-				if (parent && parent.tagName === "TEXTAREA") this.genTextAreaValueMutation(parent);
-				return {
-					id: this.mirror.getId(n),
-					value: text.value
-				};
-			}).filter((text) => !addedIds.has(text.id)).filter((text) => this.mirror.has(text.id)),
-			attributes: this.attributes.map((attribute) => {
-				const { attributes } = attribute;
-				if (typeof attributes.style === "string") {
-					const diffAsStr = JSON.stringify(attribute.styleDiff);
-					const unchangedAsStr = JSON.stringify(attribute._unchangedStyles);
-					if (diffAsStr.length < attributes.style.length) {
-						if ((diffAsStr + unchangedAsStr).split("var(").length === attributes.style.split("var(").length) attributes.style = attribute.styleDiff;
-					}
-				}
-				return {
-					id: this.mirror.getId(attribute.node),
-					attributes
-				};
-			}).filter((attribute) => !addedIds.has(attribute.id)).filter((attribute) => this.mirror.has(attribute.id)),
-			removes: this.removes,
-			adds
-		};
-		if (!payload.texts.length && !payload.attributes.length && !payload.removes.length && !payload.adds.length) return;
-		this.texts = [];
-		this.attributes = [];
-		this.attributeMap = /* @__PURE__ */ new WeakMap();
-		this.removes = [];
-		this.addedSet = /* @__PURE__ */ new Set();
-		this.movedSet = /* @__PURE__ */ new Set();
-		this.droppedSet = /* @__PURE__ */ new Set();
-		this.removesSubTreeCache = /* @__PURE__ */ new Set();
-		this.movedMap = {};
-		this.mutationCb(payload);
-	};
-	genTextAreaValueMutation = (textarea) => {
-		let item = this.attributeMap.get(textarea);
-		if (!item) {
-			item = {
-				node: textarea,
-				attributes: {},
-				styleDiff: {},
-				_unchangedStyles: {}
-			};
-			this.attributes.push(item);
-			this.attributeMap.set(textarea, item);
-		}
-		const value = Array.from(src_default.childNodes(textarea), (cn) => src_default.textContent(cn) || "").join("");
-		item.attributes.value = maskInputValue({
-			element: textarea,
-			maskInputOptions: this.maskInputOptions,
-			tagName: textarea.tagName,
-			type: getInputType(textarea),
-			value,
-			maskInputFn: this.maskInputFn
-		});
-	};
-	processMutation = (m) => {
-		if (isIgnored(m.target, this.mirror, this.slimDOMOptions)) return;
-		switch (m.type) {
-			case "characterData": {
-				const value = src_default.textContent(m.target);
-				if (!isBlocked(m.target, this.blockClass, this.blockSelector, false) && value !== m.oldValue) this.texts.push({
-					value: needMaskingText(m.target, this.maskTextClass, this.maskTextSelector, true) && value ? this.maskTextFn ? this.maskTextFn(value, closestElementOfNode(m.target)) : value.replace(/[\S]/g, "*") : value,
-					node: m.target
-				});
-				break;
-			}
-			case "attributes": {
-				const target = m.target;
-				const tagNameLower = toLowerCase(target.tagName);
-				let attributeName = m.attributeName;
-				let value = m.target.getAttribute(attributeName);
-				if (attributeName === "value") {
-					const type = getInputType(target);
-					value = maskInputValue({
-						element: target,
-						maskInputOptions: this.maskInputOptions,
-						tagName: target.tagName,
-						type,
-						value,
-						maskInputFn: this.maskInputFn
-					});
-				}
-				if (isBlocked(m.target, this.blockClass, this.blockSelector, false) || value === m.oldValue) return;
-				let item = this.attributeMap.get(m.target);
-				if (tagNameLower === "iframe" && attributeName === "src" && !this.keepIframeSrcFn(value)) {
-					if (!target.contentDocument) attributeName = "rr_src";
-					else return;
-				}
-				if (!item) {
-					item = {
-						node: m.target,
-						attributes: {},
-						styleDiff: {},
-						_unchangedStyles: {}
-					};
-					this.attributes.push(item);
-					this.attributeMap.set(m.target, item);
-				}
-				if (attributeName === "type" && tagNameLower === "input" && (m.oldValue || "").toLowerCase() === "password") target.setAttribute("data-rr-is-password", "true");
-				if (!ignoreAttribute(tagNameLower, attributeName, value)) {
-					item.attributes[attributeName] = transformAttribute(this.doc, tagNameLower, toLowerCase(attributeName), value);
-					if (attributeName === "style") {
-						if (!this.unattachedDoc) try {
-							this.unattachedDoc = document.implementation.createHTMLDocument();
-						} catch (e) {
-							this.unattachedDoc = this.doc;
-						}
-						const old = this.unattachedDoc.createElement("span");
-						if (m.oldValue) old.setAttribute("style", m.oldValue);
-						for (const pname of Array.from(target.style)) {
-							const newValue = target.style.getPropertyValue(pname);
-							const newPriority = target.style.getPropertyPriority(pname);
-							if (newValue !== old.style.getPropertyValue(pname) || newPriority !== old.style.getPropertyPriority(pname)) {
-								if (newPriority === "") item.styleDiff[pname] = newValue;
-								else item.styleDiff[pname] = [newValue, newPriority];
-							} else item._unchangedStyles[pname] = [newValue, newPriority];
-						}
-						for (const pname of Array.from(old.style)) if (target.style.getPropertyValue(pname) === "") item.styleDiff[pname] = false;
-					} else if (attributeName === "open" && target.tagName === "DIALOG") {
-						if (target.matches("dialog:modal")) item.attributes["rr_open_mode"] = "modal";
-						else item.attributes["rr_open_mode"] = "non-modal";
-					}
-				}
-				break;
-			}
-			case "childList":
-				/**
-				* Parent is blocked, ignore all child mutations
-				*/
-				if (isBlocked(m.target, this.blockClass, this.blockSelector, true)) return;
-				if (m.target.tagName === "TEXTAREA") {
-					this.genTextAreaValueMutation(m.target);
-					return;
-				}
-				m.addedNodes.forEach((n) => this.genAdds(n, m.target));
-				m.removedNodes.forEach((n) => {
-					if (!inDom(n)) this.shadowDomManager.removeShadowRootsIn(n);
-					const nodeId = this.mirror.getId(n);
-					const parentId = isShadowRoot(m.target) ? this.mirror.getId(src_default.host(m.target)) : this.mirror.getId(m.target);
-					if (isBlocked(m.target, this.blockClass, this.blockSelector, false) || isIgnored(n, this.mirror, this.slimDOMOptions) || !isSerialized(n, this.mirror)) return;
-					if (this.addedSet.has(n)) {
-						deepDelete(this.addedSet, n);
-						this.droppedSet.add(n);
-					} else if (this.addedSet.has(m.target) && nodeId === -1) {} else if (isAncestorRemoved(m.target, this.mirror)) {} else if (this.movedSet.has(n) && this.movedMap[moveKey(nodeId, parentId)]) deepDelete(this.movedSet, n);
-					else {
-						this.removes.push({
-							parentId,
-							id: nodeId,
-							isShadow: isShadowRoot(m.target) && isNativeShadowDom(m.target) ? true : void 0
-						});
-						processRemoves(n, this.removesSubTreeCache);
-					}
-					this.mapRemoves.push(n);
-				});
-		}
-	};
-	/**
-	* Make sure you check if `n`'s parent is blocked before calling this function
-	* */
-	genAdds = (n, target) => {
-		if (this.processedNodeManager.inOtherBuffer(n, this)) return;
-		if (this.addedSet.has(n) || this.movedSet.has(n)) return;
-		if (this.mirror.hasNode(n)) {
-			if (isIgnored(n, this.mirror, this.slimDOMOptions)) return;
-			this.movedSet.add(n);
-			let targetId = null;
-			if (target && this.mirror.hasNode(target)) targetId = this.mirror.getId(target);
-			if (targetId && targetId !== -1) this.movedMap[moveKey(this.mirror.getId(n), targetId)] = true;
-		} else {
-			this.addedSet.add(n);
-			this.droppedSet.delete(n);
-		}
-		if (!isBlocked(n, this.blockClass, this.blockSelector, false)) {
-			src_default.childNodes(n).forEach((childN) => this.genAdds(childN));
-			if (hasShadowRoot(n)) src_default.childNodes(src_default.shadowRoot(n)).forEach((childN) => {
-				this.processedNodeManager.add(childN, this);
-				this.genAdds(childN, n);
-			});
-		}
-	};
-};
-/**
-* Some utils to handle the mutation observer DOM records.
-* It should be more clear to extend the native data structure
-* like Set and Map, but currently Typescript does not support
-* that.
-*/
-function deepDelete(addsSet, n) {
-	addsSet.delete(n);
-	src_default.childNodes(n).forEach((childN) => deepDelete(addsSet, childN));
-}
-function processRemoves(n, cache) {
-	const queue = [n];
-	while (queue.length) {
-		const next = queue.pop();
-		if (cache.has(next)) continue;
-		cache.add(next);
-		src_default.childNodes(next).forEach((n) => queue.push(n));
-	}
-}
-function isSelfOrAncestorInSet(set, n) {
-	if (set.size === 0) return false;
-	return _isSelfOrAncestorInSet(set, n);
-}
-function _isSelfOrAncestorInSet(set, n) {
-	if (set.has(n)) return true;
-	const parent = src_default.parentNode(n);
-	if (!parent) return false;
-	return _isSelfOrAncestorInSet(set, parent);
-}
-var errorHandler;
-function registerErrorHandler(handler) {
-	errorHandler = handler;
-}
-function unregisterErrorHandler() {
-	errorHandler = void 0;
-}
-/**
-* Wrap callbacks in a wrapper that allows to pass errors to a configured `errorHandler` method.
-*/
-var callbackWrapper = (cb) => {
-	if (!errorHandler) return cb;
-	const rrwebWrapped = ((...rest) => {
-		try {
-			return cb(...rest);
-		} catch (error) {
-			if (errorHandler && errorHandler(error) === true) return;
-			throw error;
-		}
-	});
-	return rrwebWrapped;
-};
-var mutationBuffers = /* @__PURE__ */ new Set();
-function getEventTarget(event) {
-	try {
-		if ("composedPath" in event) {
-			const path = event.composedPath();
-			if (path.length) return path[0];
-		} else if ("path" in event && event.path.length) return event.path[0];
-	} catch {}
-	return event && event.target;
-}
-function initMutationObserver(options, rootEl) {
-	const mutationBuffer = new MutationBuffer();
-	mutationBuffers.add(mutationBuffer);
-	mutationBuffer.init(options);
-	const [ObserverCtor, releaseObserverConstructor] = mutationObserverCtor();
-	const observer = new ObserverCtor(callbackWrapper(mutationBuffer.processMutations.bind(mutationBuffer)));
-	observer.observe(rootEl, {
-		attributes: true,
-		attributeOldValue: true,
-		characterData: true,
-		characterDataOldValue: true,
-		childList: true,
-		subtree: true
-	});
-	const stop = () => {
-		observer.disconnect();
-		mutationBuffers.delete(mutationBuffer);
-		releaseObserverConstructor();
-	};
-	return stop;
-}
-function initMoveObserver({ mousemoveCb, sampling, doc, mirror }) {
-	if (sampling.mousemove === false) return () => {};
-	const threshold = typeof sampling.mousemove === "number" ? sampling.mousemove : 50;
-	const callbackThreshold = typeof sampling.mousemoveCallback === "number" ? sampling.mousemoveCallback : 500;
-	let positions = [];
-	let timeBaseline;
-	const wrappedCb = throttle(callbackWrapper((source) => {
-		const totalOffset = Date.now() - timeBaseline;
-		mousemoveCb(positions.map((p) => {
-			p.timeOffset -= totalOffset;
-			return p;
-		}), source);
-		positions = [];
-		timeBaseline = null;
-	}), callbackThreshold);
-	const updatePosition = callbackWrapper(throttle(callbackWrapper((evt) => {
-		const target = getEventTarget(evt);
-		const { clientX, clientY } = legacy_isTouchEvent(evt) ? evt.changedTouches[0] : evt;
-		if (!timeBaseline) timeBaseline = nowTimestamp();
-		positions.push({
-			x: clientX,
-			y: clientY,
-			id: mirror.getId(target),
-			timeOffset: nowTimestamp() - timeBaseline
-		});
-		wrappedCb(typeof DragEvent !== "undefined" && evt instanceof DragEvent ? IncrementalSource.Drag : evt instanceof MouseEvent ? IncrementalSource.MouseMove : IncrementalSource.TouchMove);
-	}), threshold, { trailing: false }));
-	const handlers = [
-		on("mousemove", updatePosition, doc),
-		on("touchmove", updatePosition, doc),
-		on("drag", updatePosition, doc)
-	];
-	return callbackWrapper(() => {
-		handlers.forEach((h) => h());
-	});
-}
-function initMouseInteractionObserver({ mouseInteractionCb, doc, mirror, blockClass, blockSelector, sampling }) {
-	if (sampling.mouseInteraction === false) return () => {};
-	const disableMap = sampling.mouseInteraction === true || sampling.mouseInteraction === void 0 ? {} : sampling.mouseInteraction;
-	const handlers = [];
-	let currentPointerType = null;
-	const getHandler = (eventKey) => {
-		return (event) => {
-			const target = getEventTarget(event);
-			if (isBlocked(target, blockClass, blockSelector, true)) return;
-			let pointerType = null;
-			let thisEventKey = eventKey;
-			if ("pointerType" in event) {
-				switch (event.pointerType) {
-					case "mouse":
-						pointerType = PointerTypes.Mouse;
-						break;
-					case "touch":
-						pointerType = PointerTypes.Touch;
-						break;
-					case "pen": pointerType = PointerTypes.Pen;
-				}
-				if (pointerType === PointerTypes.Touch) {
-					if (MouseInteractions[eventKey] === MouseInteractions.MouseDown) thisEventKey = "TouchStart";
-					else if (MouseInteractions[eventKey] === MouseInteractions.MouseUp) thisEventKey = "TouchEnd";
-				} else if (pointerType === PointerTypes.Pen) {}
-			} else if (legacy_isTouchEvent(event)) pointerType = PointerTypes.Touch;
-			if (pointerType !== null) {
-				currentPointerType = pointerType;
-				if (thisEventKey.startsWith("Touch") && pointerType === PointerTypes.Touch || thisEventKey.startsWith("Mouse") && pointerType === PointerTypes.Mouse) pointerType = null;
-			} else if (MouseInteractions[eventKey] === MouseInteractions.Click) {
-				pointerType = currentPointerType;
-				currentPointerType = null;
-			}
-			const e = legacy_isTouchEvent(event) ? event.changedTouches[0] : event;
-			if (!e) return;
-			const id = mirror.getId(target);
-			const { clientX, clientY } = e;
-			callbackWrapper(mouseInteractionCb)({
-				type: MouseInteractions[thisEventKey],
-				id,
-				x: clientX,
-				y: clientY,
-				...pointerType !== null && { pointerType }
-			});
-		};
-	};
-	Object.keys(MouseInteractions).filter((key) => Number.isNaN(Number(key)) && !key.endsWith("_Departed") && disableMap[key] !== false).forEach((eventKey) => {
-		let eventName = toLowerCase(eventKey);
-		const handler = getHandler(eventKey);
-		if (window.PointerEvent) switch (MouseInteractions[eventKey]) {
-			case MouseInteractions.MouseDown:
-			case MouseInteractions.MouseUp:
-				eventName = eventName.replace("mouse", "pointer");
-				break;
-			case MouseInteractions.TouchStart:
-			case MouseInteractions.TouchEnd: return;
-		}
-		handlers.push(on(eventName, handler, doc));
-	});
-	return callbackWrapper(() => {
-		handlers.forEach((h) => h());
-	});
-}
-function initScrollObserver({ scrollCb, doc, mirror, blockClass, blockSelector, sampling }) {
-	return on("scroll", callbackWrapper(throttle(callbackWrapper((evt) => {
-		const target = getEventTarget(evt);
-		if (!target || isBlocked(target, blockClass, blockSelector, true)) return;
-		const id = mirror.getId(target);
-		if (target === doc && doc.defaultView) {
-			const scrollLeftTop = getWindowScroll(doc.defaultView);
-			scrollCb({
-				id,
-				x: scrollLeftTop.left,
-				y: scrollLeftTop.top
-			});
-		} else scrollCb({
-			id,
-			x: target.scrollLeft,
-			y: target.scrollTop
-		});
-	}), sampling.scroll || 100)), doc);
-}
-function initViewportResizeObserver({ viewportResizeCb }, { win }) {
-	let lastH = -1;
-	let lastW = -1;
-	return on("resize", callbackWrapper(throttle(callbackWrapper(() => {
-		const height = getWindowHeight();
-		const width = getWindowWidth();
-		if (lastH !== height || lastW !== width) {
-			viewportResizeCb({
-				width: Number(width),
-				height: Number(height)
-			});
-			lastH = height;
-			lastW = width;
-		}
-	}), 200)), win);
-}
-var INPUT_TAGS = [
-	"INPUT",
-	"TEXTAREA",
-	"SELECT"
-];
-var lastInputValueMap = /* @__PURE__ */ new WeakMap();
-function initInputObserver({ inputCb, doc, mirror, blockClass, blockSelector, ignoreClass, ignoreSelector, maskInputOptions, maskInputFn, sampling, userTriggeredOnInput }) {
-	function eventHandler(event) {
-		let target = getEventTarget(event);
-		const userTriggered = event.isTrusted;
-		const tagName = target && target.tagName;
-		/**
-		* If a site changes the value 'selected' of an option element, the value of its parent element, usually a select element, will be changed as well.
-		* We can treat this change as a value change of the select element the current target belongs to.
-		*/
-		if (target && tagName === "OPTION") target = src_default.parentElement(target);
-		if (!target || !tagName || INPUT_TAGS.indexOf(tagName) < 0 || isBlocked(target, blockClass, blockSelector, true)) return;
-		if (target.classList.contains(ignoreClass) || ignoreSelector && target.matches(ignoreSelector)) return;
-		let text = target.value;
-		let isChecked = false;
-		const type = getInputType(target) || "";
-		if (type === "radio" || type === "checkbox") isChecked = target.checked;
-		else if (maskInputOptions[tagName.toLowerCase()] || maskInputOptions[type]) text = maskInputValue({
-			element: target,
-			maskInputOptions,
-			tagName,
-			type,
-			value: text,
-			maskInputFn
-		});
-		cbWithDedup(target, userTriggeredOnInput ? {
-			text,
-			isChecked,
-			userTriggered
-		} : {
-			text,
-			isChecked
-		});
-		const name = target.name;
-		if (type === "radio" && name && isChecked) doc.querySelectorAll(`input[type="radio"][name="${name}"]`).forEach((el) => {
-			if (el !== target) {
-				const text = el.value;
-				cbWithDedup(el, userTriggeredOnInput ? {
-					text,
-					isChecked: !isChecked,
-					userTriggered: false
-				} : {
-					text,
-					isChecked: !isChecked
-				});
-			}
-		});
-	}
-	function cbWithDedup(target, v) {
-		const lastInputValue = lastInputValueMap.get(target);
-		if (!lastInputValue || lastInputValue.text !== v.text || lastInputValue.isChecked !== v.isChecked) {
-			lastInputValueMap.set(target, v);
-			const id = mirror.getId(target);
-			callbackWrapper(inputCb)({
-				...v,
-				id
-			});
-		}
-	}
-	const handlers = (sampling.input === "last" ? ["change"] : ["input", "change"]).map((eventName) => on(eventName, callbackWrapper(eventHandler), doc));
-	const currentWindow = doc.defaultView;
-	if (!currentWindow) return () => {
-		handlers.forEach((h) => h());
-	};
-	const propertyDescriptor = currentWindow.Object.getOwnPropertyDescriptor(currentWindow.HTMLInputElement.prototype, "value");
-	const hookProperties = [
-		[currentWindow.HTMLInputElement.prototype, "value"],
-		[currentWindow.HTMLInputElement.prototype, "checked"],
-		[currentWindow.HTMLSelectElement.prototype, "value"],
-		[currentWindow.HTMLTextAreaElement.prototype, "value"],
-		[currentWindow.HTMLSelectElement.prototype, "selectedIndex"],
-		[currentWindow.HTMLOptionElement.prototype, "selected"]
-	];
-	if (propertyDescriptor && propertyDescriptor.set) handlers.push(...hookProperties.map((p) => hookSetter(p[0], p[1], { set() {
-		callbackWrapper(eventHandler)({
-			target: this,
-			isTrusted: false
-		});
-	} }, false, currentWindow)));
-	return callbackWrapper(() => {
-		handlers.forEach((h) => h());
-	});
-}
-function getNestedCSSRulePositions(rule) {
-	const positions = [];
-	function recurse(childRule, pos) {
-		if (hasNestedCSSRule("CSSGroupingRule") && childRule.parentRule instanceof CSSGroupingRule || hasNestedCSSRule("CSSMediaRule") && childRule.parentRule instanceof CSSMediaRule || hasNestedCSSRule("CSSSupportsRule") && childRule.parentRule instanceof CSSSupportsRule || hasNestedCSSRule("CSSConditionRule") && childRule.parentRule instanceof CSSConditionRule) {
-			const index = Array.from(childRule.parentRule.cssRules).indexOf(childRule);
-			pos.unshift(index);
-			return recurse(childRule.parentRule, pos);
-		} else if (childRule.parentStyleSheet) {
-			const index = Array.from(childRule.parentStyleSheet.cssRules).indexOf(childRule);
-			pos.unshift(index);
-		}
-		return pos;
-	}
-	return recurse(rule, positions);
-}
-/**
-* For StyleSheets in Element, this function retrieves id of its host element.
-* For adopted StyleSheets, this function retrieves its styleId from a styleMirror.
-*/
-function getIdAndStyleId(sheet, mirror, styleMirror) {
-	let id, styleId;
-	if (!sheet) return {};
-	if (sheet.ownerNode) id = mirror.getId(sheet.ownerNode);
-	else styleId = styleMirror.getId(sheet);
-	return {
-		styleId,
-		id
-	};
-}
-function initStyleSheetObserver({ styleSheetRuleCb, mirror, stylesheetManager }, { win }) {
-	if (!win.CSSStyleSheet || !win.CSSStyleSheet.prototype) return () => {};
-	const insertRule = win.CSSStyleSheet.prototype.insertRule;
-	win.CSSStyleSheet.prototype.insertRule = new Proxy(insertRule, { apply: callbackWrapper((target, thisArg, argumentsList) => {
-		const [rule, index] = argumentsList;
-		const { id, styleId } = getIdAndStyleId(thisArg, mirror, stylesheetManager.styleMirror);
-		if (id && id !== -1 || styleId && styleId !== -1) styleSheetRuleCb({
-			id,
-			styleId,
-			adds: [{
-				rule,
-				index
-			}]
-		});
-		return target.apply(thisArg, argumentsList);
-	}) });
-	win.CSSStyleSheet.prototype.addRule = function(selector, styleBlock, index = this.cssRules.length) {
-		const rule = `${selector} { ${styleBlock} }`;
-		return win.CSSStyleSheet.prototype.insertRule.apply(this, [rule, index]);
-	};
-	const deleteRule = win.CSSStyleSheet.prototype.deleteRule;
-	win.CSSStyleSheet.prototype.deleteRule = new Proxy(deleteRule, { apply: callbackWrapper((target, thisArg, argumentsList) => {
-		const [index] = argumentsList;
-		const { id, styleId } = getIdAndStyleId(thisArg, mirror, stylesheetManager.styleMirror);
-		if (id && id !== -1 || styleId && styleId !== -1) styleSheetRuleCb({
-			id,
-			styleId,
-			removes: [{ index }]
-		});
-		return target.apply(thisArg, argumentsList);
-	}) });
-	win.CSSStyleSheet.prototype.removeRule = function(index) {
-		return win.CSSStyleSheet.prototype.deleteRule.apply(this, [index]);
-	};
-	let replace;
-	if (win.CSSStyleSheet.prototype.replace) {
-		replace = win.CSSStyleSheet.prototype.replace;
-		win.CSSStyleSheet.prototype.replace = new Proxy(replace, { apply: callbackWrapper((target, thisArg, argumentsList) => {
-			const [text] = argumentsList;
-			const { id, styleId } = getIdAndStyleId(thisArg, mirror, stylesheetManager.styleMirror);
-			if (id && id !== -1 || styleId && styleId !== -1) styleSheetRuleCb({
-				id,
-				styleId,
-				replace: text
-			});
-			return target.apply(thisArg, argumentsList);
-		}) });
-	}
-	let replaceSync;
-	if (win.CSSStyleSheet.prototype.replaceSync) {
-		replaceSync = win.CSSStyleSheet.prototype.replaceSync;
-		win.CSSStyleSheet.prototype.replaceSync = new Proxy(replaceSync, { apply: callbackWrapper((target, thisArg, argumentsList) => {
-			const [text] = argumentsList;
-			const { id, styleId } = getIdAndStyleId(thisArg, mirror, stylesheetManager.styleMirror);
-			if (id && id !== -1 || styleId && styleId !== -1) styleSheetRuleCb({
-				id,
-				styleId,
-				replaceSync: text
-			});
-			return target.apply(thisArg, argumentsList);
-		}) });
-	}
-	const supportedNestedCSSRuleTypes = {};
-	if (canMonkeyPatchNestedCSSRule("CSSGroupingRule")) supportedNestedCSSRuleTypes.CSSGroupingRule = win.CSSGroupingRule;
-	else {
-		if (canMonkeyPatchNestedCSSRule("CSSMediaRule")) supportedNestedCSSRuleTypes.CSSMediaRule = win.CSSMediaRule;
-		if (canMonkeyPatchNestedCSSRule("CSSConditionRule")) supportedNestedCSSRuleTypes.CSSConditionRule = win.CSSConditionRule;
-		if (canMonkeyPatchNestedCSSRule("CSSSupportsRule")) supportedNestedCSSRuleTypes.CSSSupportsRule = win.CSSSupportsRule;
-	}
-	const unmodifiedFunctions = {};
-	Object.entries(supportedNestedCSSRuleTypes).forEach(([typeKey, type]) => {
-		unmodifiedFunctions[typeKey] = {
-			insertRule: type.prototype.insertRule,
-			deleteRule: type.prototype.deleteRule
-		};
-		type.prototype.insertRule = new Proxy(unmodifiedFunctions[typeKey].insertRule, { apply: callbackWrapper((target, thisArg, argumentsList) => {
-			const [rule, index] = argumentsList;
-			const { id, styleId } = getIdAndStyleId(thisArg.parentStyleSheet, mirror, stylesheetManager.styleMirror);
-			if (id && id !== -1 || styleId && styleId !== -1) styleSheetRuleCb({
-				id,
-				styleId,
-				adds: [{
-					rule,
-					index: [...getNestedCSSRulePositions(thisArg), index || 0]
-				}]
-			});
-			return target.apply(thisArg, argumentsList);
-		}) });
-		type.prototype.deleteRule = new Proxy(unmodifiedFunctions[typeKey].deleteRule, { apply: callbackWrapper((target, thisArg, argumentsList) => {
-			const [index] = argumentsList;
-			const { id, styleId } = getIdAndStyleId(thisArg.parentStyleSheet, mirror, stylesheetManager.styleMirror);
-			if (id && id !== -1 || styleId && styleId !== -1) styleSheetRuleCb({
-				id,
-				styleId,
-				removes: [{ index: [...getNestedCSSRulePositions(thisArg), index] }]
-			});
-			return target.apply(thisArg, argumentsList);
-		}) });
-	});
-	return callbackWrapper(() => {
-		win.CSSStyleSheet.prototype.insertRule = insertRule;
-		win.CSSStyleSheet.prototype.deleteRule = deleteRule;
-		replace && (win.CSSStyleSheet.prototype.replace = replace);
-		replaceSync && (win.CSSStyleSheet.prototype.replaceSync = replaceSync);
-		Object.entries(supportedNestedCSSRuleTypes).forEach(([typeKey, type]) => {
-			type.prototype.insertRule = unmodifiedFunctions[typeKey].insertRule;
-			type.prototype.deleteRule = unmodifiedFunctions[typeKey].deleteRule;
-		});
-	});
-}
-function initAdoptedStyleSheetObserver({ mirror, stylesheetManager }, host) {
-	let hostId = null;
-	if (host.nodeName === "#document") hostId = mirror.getId(host);
-	else hostId = mirror.getId(src_default.host(host));
-	const patchTarget = host.nodeName === "#document" ? host.defaultView?.Document : host.ownerDocument?.defaultView?.ShadowRoot;
-	const originalPropertyDescriptor = patchTarget?.prototype ? Object.getOwnPropertyDescriptor(patchTarget?.prototype, "adoptedStyleSheets") : void 0;
-	if (hostId === null || hostId === -1 || !patchTarget || !originalPropertyDescriptor) return () => {};
-	Object.defineProperty(host, "adoptedStyleSheets", {
-		configurable: originalPropertyDescriptor.configurable,
-		enumerable: originalPropertyDescriptor.enumerable,
-		get() {
-			return originalPropertyDescriptor.get?.call(this);
-		},
-		set(sheets) {
-			const result = originalPropertyDescriptor.set?.call(this, sheets);
-			if (hostId !== null && hostId !== -1) try {
-				stylesheetManager.adoptStyleSheets(sheets, hostId);
-			} catch (e) {}
-			return result;
-		}
-	});
-	return callbackWrapper(() => {
-		Object.defineProperty(host, "adoptedStyleSheets", {
-			configurable: originalPropertyDescriptor.configurable,
-			enumerable: originalPropertyDescriptor.enumerable,
-			get: originalPropertyDescriptor.get,
-			set: originalPropertyDescriptor.set
-		});
-	});
-}
-function initStyleDeclarationObserver({ styleDeclarationCb, mirror, ignoreCSSAttributes, stylesheetManager }, { win }) {
-	const setProperty = win.CSSStyleDeclaration.prototype.setProperty;
-	win.CSSStyleDeclaration.prototype.setProperty = new Proxy(setProperty, { apply: callbackWrapper((target, thisArg, argumentsList) => {
-		const [property, value, priority] = argumentsList;
-		if (ignoreCSSAttributes.has(property)) return setProperty.apply(thisArg, [
-			property,
-			value,
-			priority
-		]);
-		const { id, styleId } = getIdAndStyleId(thisArg.parentRule?.parentStyleSheet, mirror, stylesheetManager.styleMirror);
-		if (id && id !== -1 || styleId && styleId !== -1) styleDeclarationCb({
-			id,
-			styleId,
-			set: {
-				property,
-				value,
-				priority
-			},
-			index: getNestedCSSRulePositions(thisArg.parentRule)
-		});
-		return target.apply(thisArg, argumentsList);
-	}) });
-	const removeProperty = win.CSSStyleDeclaration.prototype.removeProperty;
-	win.CSSStyleDeclaration.prototype.removeProperty = new Proxy(removeProperty, { apply: callbackWrapper((target, thisArg, argumentsList) => {
-		const [property] = argumentsList;
-		if (ignoreCSSAttributes.has(property)) return removeProperty.apply(thisArg, [property]);
-		const { id, styleId } = getIdAndStyleId(thisArg.parentRule?.parentStyleSheet, mirror, stylesheetManager.styleMirror);
-		if (id && id !== -1 || styleId && styleId !== -1) styleDeclarationCb({
-			id,
-			styleId,
-			remove: { property },
-			index: getNestedCSSRulePositions(thisArg.parentRule)
-		});
-		return target.apply(thisArg, argumentsList);
-	}) });
-	return callbackWrapper(() => {
-		win.CSSStyleDeclaration.prototype.setProperty = setProperty;
-		win.CSSStyleDeclaration.prototype.removeProperty = removeProperty;
-	});
-}
-function initMediaInteractionObserver({ mediaInteractionCb, blockClass, blockSelector, mirror, sampling, doc }) {
-	const handler = callbackWrapper((type) => throttle(callbackWrapper((event) => {
-		const target = getEventTarget(event);
-		if (!target || !(target instanceof HTMLMediaElement) || isBlocked(target, blockClass, blockSelector, true)) return;
-		const { currentTime, volume, muted, playbackRate, loop } = target;
-		mediaInteractionCb({
-			type,
-			id: mirror.getId(target),
-			currentTime,
-			volume,
-			muted,
-			playbackRate,
-			loop
-		});
-	}), sampling.media || 500));
-	const handlers = [
-		on("play", handler(MediaInteractions.Play), doc),
-		on("pause", handler(MediaInteractions.Pause), doc),
-		on("seeked", handler(MediaInteractions.Seeked), doc),
-		on("volumechange", handler(MediaInteractions.VolumeChange), doc),
-		on("ratechange", handler(MediaInteractions.RateChange), doc)
-	];
-	return callbackWrapper(() => {
-		handlers.forEach((h) => h());
-	});
-}
-function initFontObserver({ fontCb, doc }) {
-	const win = doc.defaultView;
-	if (!win) return () => {};
-	const handlers = [];
-	const fontMap = /* @__PURE__ */ new WeakMap();
-	const originalFontFace = win.FontFace;
-	win.FontFace = function FontFace(family, source, descriptors) {
-		const fontFace = new originalFontFace(family, source, descriptors);
-		fontMap.set(fontFace, {
-			family,
-			buffer: typeof source !== "string",
-			descriptors,
-			fontSource: typeof source === "string" ? source : JSON.stringify(Array.from(new Uint8Array(source)))
-		});
-		return fontFace;
-	};
-	const restoreHandler = patch(doc.fonts, "add", function(original) {
-		return function(fontFace) {
-			setTimeout(callbackWrapper(() => {
-				const p = fontMap.get(fontFace);
-				if (p) {
-					fontCb(p);
-					fontMap.delete(fontFace);
-				}
-			}), 0);
-			return original.apply(this, [fontFace]);
-		};
-	});
-	handlers.push(() => {
-		win.FontFace = originalFontFace;
-	});
-	handlers.push(restoreHandler);
-	return callbackWrapper(() => {
-		handlers.forEach((h) => h());
-	});
-}
-function initSelectionObserver(param) {
-	const { doc, mirror, blockClass, blockSelector, selectionCb } = param;
-	let collapsed = true;
-	const updateSelection = callbackWrapper(() => {
-		const selection = doc.getSelection();
-		if (!selection || collapsed && selection?.isCollapsed) return;
-		collapsed = selection.isCollapsed || false;
-		const ranges = [];
-		const count = selection.rangeCount || 0;
-		for (let i = 0; i < count; i++) {
-			const { startContainer, startOffset, endContainer, endOffset } = selection.getRangeAt(i);
-			if (isBlocked(startContainer, blockClass, blockSelector, true) || isBlocked(endContainer, blockClass, blockSelector, true)) continue;
-			ranges.push({
-				start: mirror.getId(startContainer),
-				startOffset,
-				end: mirror.getId(endContainer),
-				endOffset
-			});
-		}
-		selectionCb({ ranges });
-	});
-	updateSelection();
-	return on("selectionchange", updateSelection);
-}
-function initCustomElementObserver({ doc, customElementCb }) {
-	const win = doc.defaultView;
-	if (!win || !win.customElements) return () => {};
-	return patch(win.customElements, "define", function(original) {
-		return function(name, constructor, options) {
-			try {
-				customElementCb({ define: { name } });
-			} catch (e) {
-				console.warn(`Custom element callback failed for ${name}`);
-			}
-			return original.apply(this, [
-				name,
-				constructor,
-				options
-			]);
-		};
-	});
-}
-function mergeHooks(o, hooks) {
-	const { mutationCb, mousemoveCb, mouseInteractionCb, scrollCb, viewportResizeCb, inputCb, mediaInteractionCb, styleSheetRuleCb, styleDeclarationCb, canvasMutationCb, fontCb, selectionCb, customElementCb } = o;
-	o.mutationCb = (...p) => {
-		if (hooks.mutation) hooks.mutation(...p);
-		mutationCb(...p);
-	};
-	o.mousemoveCb = (...p) => {
-		if (hooks.mousemove) hooks.mousemove(...p);
-		mousemoveCb(...p);
-	};
-	o.mouseInteractionCb = (...p) => {
-		if (hooks.mouseInteraction) hooks.mouseInteraction(...p);
-		mouseInteractionCb(...p);
-	};
-	o.scrollCb = (...p) => {
-		if (hooks.scroll) hooks.scroll(...p);
-		scrollCb(...p);
-	};
-	o.viewportResizeCb = (...p) => {
-		if (hooks.viewportResize) hooks.viewportResize(...p);
-		viewportResizeCb(...p);
-	};
-	o.inputCb = (...p) => {
-		if (hooks.input) hooks.input(...p);
-		inputCb(...p);
-	};
-	o.mediaInteractionCb = (...p) => {
-		if (hooks.mediaInteaction) hooks.mediaInteaction(...p);
-		mediaInteractionCb(...p);
-	};
-	o.styleSheetRuleCb = (...p) => {
-		if (hooks.styleSheetRule) hooks.styleSheetRule(...p);
-		styleSheetRuleCb(...p);
-	};
-	o.styleDeclarationCb = (...p) => {
-		if (hooks.styleDeclaration) hooks.styleDeclaration(...p);
-		styleDeclarationCb(...p);
-	};
-	o.canvasMutationCb = (...p) => {
-		if (hooks.canvasMutation) hooks.canvasMutation(...p);
-		canvasMutationCb(...p);
-	};
-	o.fontCb = (...p) => {
-		if (hooks.font) hooks.font(...p);
-		fontCb(...p);
-	};
-	o.selectionCb = (...p) => {
-		if (hooks.selection) hooks.selection(...p);
-		selectionCb(...p);
-	};
-	o.customElementCb = (...c) => {
-		if (hooks.customElement) hooks.customElement(...c);
-		customElementCb(...c);
-	};
-}
-function initObservers(o, hooks = {}) {
-	const currentWindow = o.doc.defaultView;
-	if (!currentWindow) return () => {};
-	mergeHooks(o, hooks);
-	let stopMutationObserver;
-	if (o.recordDOM) stopMutationObserver = initMutationObserver(o, o.doc);
-	const mousemoveHandler = initMoveObserver(o);
-	const mouseInteractionHandler = initMouseInteractionObserver(o);
-	const scrollHandler = initScrollObserver(o);
-	const viewportResizeHandler = initViewportResizeObserver(o, { win: currentWindow });
-	const inputHandler = initInputObserver(o);
-	const mediaInteractionHandler = initMediaInteractionObserver(o);
-	let styleSheetObserver = () => {};
-	let adoptedStyleSheetObserver = () => {};
-	let styleDeclarationObserver = () => {};
-	let fontObserver = () => {};
-	if (o.recordDOM) {
-		styleSheetObserver = initStyleSheetObserver(o, { win: currentWindow });
-		adoptedStyleSheetObserver = initAdoptedStyleSheetObserver(o, o.doc);
-		styleDeclarationObserver = initStyleDeclarationObserver(o, { win: currentWindow });
-		if (o.collectFonts) fontObserver = initFontObserver(o);
-	}
-	const selectionObserver = initSelectionObserver(o);
-	const customElementObserver = initCustomElementObserver(o);
-	const pluginHandlers = [];
-	for (const plugin of o.plugins) pluginHandlers.push(plugin.observer(plugin.callback, currentWindow, plugin.options));
-	return callbackWrapper(() => {
-		stopMutationObserver?.();
-		mousemoveHandler();
-		mouseInteractionHandler();
-		scrollHandler();
-		viewportResizeHandler();
-		inputHandler();
-		mediaInteractionHandler();
-		styleSheetObserver();
-		adoptedStyleSheetObserver();
-		styleDeclarationObserver();
-		fontObserver();
-		selectionObserver();
-		customElementObserver();
-		pluginHandlers.forEach((h) => h());
-	});
-}
-function hasNestedCSSRule(prop) {
-	return typeof window[prop] !== "undefined";
-}
-function canMonkeyPatchNestedCSSRule(prop) {
-	return Boolean(typeof window[prop] !== "undefined" && window[prop].prototype && "insertRule" in window[prop].prototype && "deleteRule" in window[prop].prototype);
-}
-var CrossOriginIframeMirror = class {
-	generateIdFn;
-	iframeIdToRemoteIdMap = /* @__PURE__ */ new WeakMap();
-	iframeRemoteIdToIdMap = /* @__PURE__ */ new WeakMap();
-	constructor(generateIdFn) {
-		this.generateIdFn = generateIdFn;
-	}
-	getId(iframe, remoteId, idToRemoteMap, remoteToIdMap) {
-		const idToRemoteIdMap = idToRemoteMap || this.getIdToRemoteIdMap(iframe);
-		const remoteIdToIdMap = remoteToIdMap || this.getRemoteIdToIdMap(iframe);
-		let id = idToRemoteIdMap.get(remoteId);
-		if (!id) {
-			id = this.generateIdFn();
-			idToRemoteIdMap.set(remoteId, id);
-			remoteIdToIdMap.set(id, remoteId);
-		}
-		return id;
-	}
-	getIds(iframe, remoteId) {
-		const idToRemoteIdMap = this.getIdToRemoteIdMap(iframe);
-		const remoteIdToIdMap = this.getRemoteIdToIdMap(iframe);
-		return remoteId.map((id) => this.getId(iframe, id, idToRemoteIdMap, remoteIdToIdMap));
-	}
-	getRemoteId(iframe, id, map) {
-		const remoteIdToIdMap = map || this.getRemoteIdToIdMap(iframe);
-		if (typeof id !== "number") return id;
-		const remoteId = remoteIdToIdMap.get(id);
-		if (!remoteId) return -1;
-		return remoteId;
-	}
-	getRemoteIds(iframe, ids) {
-		const remoteIdToIdMap = this.getRemoteIdToIdMap(iframe);
-		return ids.map((id) => this.getRemoteId(iframe, id, remoteIdToIdMap));
-	}
-	reset(iframe) {
-		if (!iframe) {
-			this.iframeIdToRemoteIdMap = /* @__PURE__ */ new WeakMap();
-			this.iframeRemoteIdToIdMap = /* @__PURE__ */ new WeakMap();
-			return;
-		}
-		this.iframeIdToRemoteIdMap.delete(iframe);
-		this.iframeRemoteIdToIdMap.delete(iframe);
-	}
-	getIdToRemoteIdMap(iframe) {
-		let idToRemoteIdMap = this.iframeIdToRemoteIdMap.get(iframe);
-		if (!idToRemoteIdMap) {
-			idToRemoteIdMap = /* @__PURE__ */ new Map();
-			this.iframeIdToRemoteIdMap.set(iframe, idToRemoteIdMap);
-		}
-		return idToRemoteIdMap;
-	}
-	getRemoteIdToIdMap(iframe) {
-		let remoteIdToIdMap = this.iframeRemoteIdToIdMap.get(iframe);
-		if (!remoteIdToIdMap) {
-			remoteIdToIdMap = /* @__PURE__ */ new Map();
-			this.iframeRemoteIdToIdMap.set(iframe, remoteIdToIdMap);
-		}
-		return remoteIdToIdMap;
-	}
-};
-var IframeManager = class {
-	iframes = /* @__PURE__ */ new WeakMap();
-	crossOriginIframeMap = /* @__PURE__ */ new WeakMap();
-	crossOriginIframeMirror = new CrossOriginIframeMirror(genId);
-	crossOriginIframeStyleMirror;
-	crossOriginIframeRootIdMap = /* @__PURE__ */ new WeakMap();
-	mirror;
-	mutationCb;
-	wrappedEmit;
-	loadListener;
-	unloadListener;
-	attachedWindows = /* @__PURE__ */ new Map();
-	messageHandler = (message) => this.handleMessage(message);
-	stylesheetManager;
-	recordCrossOriginIframes;
-	constructor(options) {
-		this.mutationCb = options.mutationCb;
-		this.wrappedEmit = options.wrappedEmit;
-		this.stylesheetManager = options.stylesheetManager;
-		this.recordCrossOriginIframes = options.recordCrossOriginIframes;
-		this.crossOriginIframeStyleMirror = new CrossOriginIframeMirror(this.stylesheetManager.styleMirror.generateId.bind(this.stylesheetManager.styleMirror));
-		this.mirror = options.mirror;
-		if (this.recordCrossOriginIframes) window.addEventListener("message", this.messageHandler);
-	}
-	addIframe(iframeEl) {
-		this.iframes.set(iframeEl, true);
-		if (iframeEl.contentWindow) this.crossOriginIframeMap.set(iframeEl.contentWindow, iframeEl);
-	}
-	addLoadListener(cb) {
-		this.loadListener = cb;
-	}
-	addUnloadListener(cb) {
-		this.unloadListener = cb;
-	}
-	attachIframe(iframeEl, childSn) {
-		this.mutationCb({
-			adds: [{
-				parentId: this.mirror.getId(iframeEl),
-				nextId: null,
-				node: childSn
-			}],
-			removes: [],
-			texts: [],
-			attributes: [],
-			isAttachIframe: true
-		});
-		this.watchIframeWindow(iframeEl);
-		this.loadListener?.(iframeEl);
-		if (iframeEl.contentDocument && iframeEl.contentDocument.adoptedStyleSheets && iframeEl.contentDocument.adoptedStyleSheets.length > 0) this.stylesheetManager.adoptStyleSheets(iframeEl.contentDocument.adoptedStyleSheets, this.mirror.getId(iframeEl.contentDocument));
-	}
-	destroy() {
-		window.removeEventListener("message", this.messageHandler);
-		this.attachedWindows.forEach((stop) => stop());
-	}
-	watchIframeWindow(iframeEl) {
-		const win = iframeEl.contentWindow;
-		if (!win || this.attachedWindows.has(win)) return;
-		const handlers = [];
-		const stop = () => {
-			this.attachedWindows.delete(win);
-			handlers.forEach((handler) => {
-				try {
-					handler();
-				} catch {}
-			});
-		};
-		this.attachedWindows.set(win, stop);
-		if (this.recordCrossOriginIframes) handlers.push(on("message", this.messageHandler, win));
-		handlers.push(on("pagehide", (event) => {
-			if (event.persisted) return;
-			const doc = win.document;
-			stop();
-			this.unloadListener?.(doc);
-		}, win));
-	}
-	handleMessage(message) {
-		const crossOriginMessageEvent = message;
-		if (crossOriginMessageEvent.data.type !== "rrweb" || crossOriginMessageEvent.origin !== crossOriginMessageEvent.data.origin) return;
-		if (!message.source) return;
-		const iframeEl = this.crossOriginIframeMap.get(message.source);
-		if (!iframeEl) return;
-		const transformedEvent = this.transformCrossOriginEvent(iframeEl, crossOriginMessageEvent.data.event);
-		if (transformedEvent) this.wrappedEmit(transformedEvent, crossOriginMessageEvent.data.isCheckout);
-	}
-	transformCrossOriginEvent(iframeEl, e) {
-		switch (e.type) {
-			case EventType.FullSnapshot: {
-				this.crossOriginIframeMirror.reset(iframeEl);
-				this.crossOriginIframeStyleMirror.reset(iframeEl);
-				/**
-				* Replaces the original id of the iframe with a new set of unique ids
-				*/
-				this.replaceIdOnNode(e.data.node, iframeEl);
-				const rootId = e.data.node.id;
-				this.crossOriginIframeRootIdMap.set(iframeEl, rootId);
-				this.patchRootIdOnNode(e.data.node, rootId);
-				return {
-					timestamp: e.timestamp,
-					type: EventType.IncrementalSnapshot,
-					data: {
-						source: IncrementalSource.Mutation,
-						adds: [{
-							parentId: this.mirror.getId(iframeEl),
-							nextId: null,
-							node: e.data.node
-						}],
-						removes: [],
-						texts: [],
-						attributes: [],
-						isAttachIframe: true
-					}
-				};
-			}
-			case EventType.Meta:
-			case EventType.Load:
-			case EventType.DomContentLoaded: return false;
-			case EventType.Annotation:
-			case EventType.Plugin: return e;
-			case EventType.Custom:
-				this.replaceIds(e.data.payload, iframeEl, [
-					"id",
-					"parentId",
-					"previousId",
-					"nextId"
-				]);
-				return e;
-			case EventType.IncrementalSnapshot: switch (e.data.source) {
-				case IncrementalSource.Mutation:
-					e.data.adds.forEach((n) => {
-						this.replaceIds(n, iframeEl, [
-							"parentId",
-							"nextId",
-							"previousId"
-						]);
-						this.replaceIdOnNode(n.node, iframeEl);
-						const rootId = this.crossOriginIframeRootIdMap.get(iframeEl);
-						rootId && this.patchRootIdOnNode(n.node, rootId);
-					});
-					e.data.removes.forEach((n) => {
-						this.replaceIds(n, iframeEl, ["parentId", "id"]);
-					});
-					e.data.attributes.forEach((n) => {
-						this.replaceIds(n, iframeEl, ["id"]);
-					});
-					e.data.texts.forEach((n) => {
-						this.replaceIds(n, iframeEl, ["id"]);
-					});
-					return e;
-				case IncrementalSource.Drag:
-				case IncrementalSource.TouchMove:
-				case IncrementalSource.MouseMove:
-					e.data.positions.forEach((p) => {
-						this.replaceIds(p, iframeEl, ["id"]);
-					});
-					return e;
-				case IncrementalSource.ViewportResize: return false;
-				case IncrementalSource.MediaInteraction:
-				case IncrementalSource.MouseInteraction:
-				case IncrementalSource.Scroll:
-				case IncrementalSource.CanvasMutation:
-				case IncrementalSource.Input:
-					this.replaceIds(e.data, iframeEl, ["id"]);
-					return e;
-				case IncrementalSource.StyleSheetRule:
-				case IncrementalSource.StyleDeclaration:
-					this.replaceIds(e.data, iframeEl, ["id"]);
-					this.replaceStyleIds(e.data, iframeEl, ["styleId"]);
-					return e;
-				case IncrementalSource.Font: return e;
-				case IncrementalSource.Selection:
-					e.data.ranges.forEach((range) => {
-						this.replaceIds(range, iframeEl, ["start", "end"]);
-					});
-					return e;
-				case IncrementalSource.AdoptedStyleSheet:
-					this.replaceIds(e.data, iframeEl, ["id"]);
-					this.replaceStyleIds(e.data, iframeEl, ["styleIds"]);
-					e.data.styles?.forEach((style) => {
-						this.replaceStyleIds(style, iframeEl, ["styleId"]);
-					});
-					return e;
-			}
-		}
-		return false;
-	}
-	replace(iframeMirror, obj, iframeEl, keys) {
-		for (const key of keys) {
-			if (!Array.isArray(obj[key]) && typeof obj[key] !== "number") continue;
-			if (Array.isArray(obj[key])) obj[key] = iframeMirror.getIds(iframeEl, obj[key]);
-			else obj[key] = iframeMirror.getId(iframeEl, obj[key]);
-		}
-		return obj;
-	}
-	replaceIds(obj, iframeEl, keys) {
-		return this.replace(this.crossOriginIframeMirror, obj, iframeEl, keys);
-	}
-	replaceStyleIds(obj, iframeEl, keys) {
-		return this.replace(this.crossOriginIframeStyleMirror, obj, iframeEl, keys);
-	}
-	replaceIdOnNode(node, iframeEl) {
-		this.replaceIds(node, iframeEl, ["id", "rootId"]);
-		if ("childNodes" in node) node.childNodes.forEach((child) => {
-			this.replaceIdOnNode(child, iframeEl);
-		});
-	}
-	patchRootIdOnNode(node, rootId) {
-		if (node.type !== NodeType.Document && !node.rootId) node.rootId = rootId;
-		if ("childNodes" in node) node.childNodes.forEach((child) => {
-			this.patchRootIdOnNode(child, rootId);
-		});
-	}
-};
-var ShadowDomManager = class {
-	/** Observed shadow roots and the handlers that stop observing them. */
-	shadowDoms = /* @__PURE__ */ new Map();
-	mutationCb;
-	scrollCb;
-	bypassOptions;
-	mirror;
-	restoreHandlers = [];
-	constructor(options) {
-		this.mutationCb = options.mutationCb;
-		this.scrollCb = options.scrollCb;
-		this.bypassOptions = options.bypassOptions;
-		this.mirror = options.mirror;
-		this.init();
-	}
-	init() {
-		this.reset();
-		this.patchAttachShadow(Element, document);
-	}
-	addShadowRoot(shadowRoot, doc) {
-		if (!isNativeShadowDom(shadowRoot)) return;
-		if (this.shadowDoms.has(shadowRoot)) return;
-		const handlers = [];
-		this.shadowDoms.set(shadowRoot, handlers);
-		const stopMutationObserver = initMutationObserver({
-			...this.bypassOptions,
-			doc,
-			mutationCb: this.mutationCb,
-			mirror: this.mirror,
-			shadowDomManager: this
-		}, shadowRoot);
-		handlers.push(stopMutationObserver);
-		handlers.push(initScrollObserver({
-			...this.bypassOptions,
-			scrollCb: this.scrollCb,
-			doc: shadowRoot,
-			mirror: this.mirror
-		}));
-		setTimeout(() => {
-			if (this.shadowDoms.get(shadowRoot) !== handlers) return;
-			if (shadowRoot.adoptedStyleSheets && shadowRoot.adoptedStyleSheets.length > 0) this.bypassOptions.stylesheetManager.adoptStyleSheets(shadowRoot.adoptedStyleSheets, this.mirror.getId(src_default.host(shadowRoot)));
-			handlers.push(initAdoptedStyleSheetObserver({
-				mirror: this.mirror,
-				stylesheetManager: this.bypassOptions.stylesheetManager
-			}, shadowRoot));
-		}, 0);
-	}
-	removeShadowRootsIn(n) {
-		if (this.shadowDoms.size === 0) return;
-		const shadowRoot = src_default.shadowRoot(n);
-		if (shadowRoot) {
-			if (this.shadowDoms.has(shadowRoot)) this.removeShadowRoot(shadowRoot);
-			this.removeShadowRootsIn(shadowRoot);
-		}
-		src_default.childNodes(n).forEach((child) => this.removeShadowRootsIn(child));
-	}
-	removeShadowRoot(shadowRoot) {
-		const handlers = this.shadowDoms.get(shadowRoot);
-		this.shadowDoms.delete(shadowRoot);
-		handlers?.forEach(runHandler);
-	}
-	/**
-	* Monkey patch 'attachShadow' of an IFrameElement to observe newly added shadow doms.
-	*/
-	observeAttachShadow(iframeElement) {
-		if (!iframeElement.contentWindow || !iframeElement.contentDocument) return;
-		this.patchAttachShadow(iframeElement.contentWindow.Element, iframeElement.contentDocument);
-	}
-	/**
-	* Patch 'attachShadow' to observe newly added shadow doms.
-	*/
-	patchAttachShadow(element, doc) {
-		const manager = this;
-		this.restoreHandlers.push(patch(element.prototype, "attachShadow", function(original) {
-			return function(option) {
-				const sRoot = original.call(this, option);
-				const shadowRootEl = src_default.shadowRoot(this);
-				if (shadowRootEl && inDom(this)) manager.addShadowRoot(shadowRootEl, doc);
-				return sRoot;
-			};
-		}));
-	}
-	reset() {
-		this.restoreHandlers.forEach(runHandler);
-		this.restoreHandlers = [];
-		const shadowDoms = this.shadowDoms;
-		this.shadowDoms = /* @__PURE__ */ new Map();
-		shadowDoms.forEach((handlers) => handlers.forEach(runHandler));
-	}
-};
-function runHandler(handler) {
-	try {
-		handler();
-	} catch (e) {}
-}
-var chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-var lookup = typeof Uint8Array === "undefined" ? [] : /* @__PURE__ */ new Uint8Array(256);
-for (var i$1 = 0; i$1 < chars.length; i$1++) lookup[chars.charCodeAt(i$1)] = i$1;
-var encode = function(arraybuffer) {
-	var bytes = new Uint8Array(arraybuffer), i, len = bytes.length, base64 = "";
-	for (i = 0; i < len; i += 3) {
-		base64 += chars[bytes[i] >> 2];
-		base64 += chars[(bytes[i] & 3) << 4 | bytes[i + 1] >> 4];
-		base64 += chars[(bytes[i + 1] & 15) << 2 | bytes[i + 2] >> 6];
-		base64 += chars[bytes[i + 2] & 63];
-	}
-	if (len % 3 === 2) base64 = base64.substring(0, base64.length - 1) + "=";
-	else if (len % 3 === 1) base64 = base64.substring(0, base64.length - 2) + "==";
-	return base64;
-};
-var decode = function(base64) {
-	var bufferLength = base64.length * .75, len = base64.length, i, p = 0, encoded1, encoded2, encoded3, encoded4;
-	if (base64[base64.length - 1] === "=") {
-		bufferLength--;
-		if (base64[base64.length - 2] === "=") bufferLength--;
-	}
-	var arraybuffer = new ArrayBuffer(bufferLength), bytes = new Uint8Array(arraybuffer);
-	for (i = 0; i < len; i += 4) {
-		encoded1 = lookup[base64.charCodeAt(i)];
-		encoded2 = lookup[base64.charCodeAt(i + 1)];
-		encoded3 = lookup[base64.charCodeAt(i + 2)];
-		encoded4 = lookup[base64.charCodeAt(i + 3)];
-		bytes[p++] = encoded1 << 2 | encoded2 >> 4;
-		bytes[p++] = (encoded2 & 15) << 4 | encoded3 >> 2;
-		bytes[p++] = (encoded3 & 3) << 6 | encoded4 & 63;
-	}
-	return arraybuffer;
-};
-var canvasVarMap = /* @__PURE__ */ new Map();
-function variableListFor$1(ctx, ctor) {
-	let contextMap = canvasVarMap.get(ctx);
-	if (!contextMap) {
-		contextMap = /* @__PURE__ */ new Map();
-		canvasVarMap.set(ctx, contextMap);
-	}
-	if (!contextMap.has(ctor)) contextMap.set(ctor, []);
-	return contextMap.get(ctor);
-}
-var saveWebGLVar = (value, win, ctx) => {
-	if (!value || !(isInstanceOfWebGLObject(value, win) || typeof value === "object")) return;
-	const name = value.constructor.name;
-	const list = variableListFor$1(ctx, name);
-	let index = list.indexOf(value);
-	if (index === -1) {
-		index = list.length;
-		list.push(value);
-	}
-	return index;
-};
-function serializeArg(value, win, ctx) {
-	if (value instanceof Array) return value.map((arg) => serializeArg(arg, win, ctx));
-	else if (value === null) return value;
-	else if (value instanceof Float32Array || value instanceof Float64Array || value instanceof Int32Array || value instanceof Uint32Array || value instanceof Uint8Array || value instanceof Uint16Array || value instanceof Int16Array || value instanceof Int8Array || value instanceof Uint8ClampedArray) return {
-		rr_type: value.constructor.name,
-		args: [Object.values(value)]
-	};
-	else if (value instanceof ArrayBuffer) return {
-		rr_type: value.constructor.name,
-		base64: encode(value)
-	};
-	else if (value instanceof DataView) return {
-		rr_type: value.constructor.name,
-		args: [
-			serializeArg(value.buffer, win, ctx),
-			value.byteOffset,
-			value.byteLength
-		]
-	};
-	else if (value instanceof HTMLImageElement) {
-		const name = value.constructor.name;
-		const { src } = value;
-		return {
-			rr_type: name,
-			src
-		};
-	} else if (value instanceof HTMLCanvasElement) return {
-		rr_type: "HTMLImageElement",
-		src: value.toDataURL()
-	};
-	else if (value instanceof ImageData) return {
-		rr_type: value.constructor.name,
-		args: [
-			serializeArg(value.data, win, ctx),
-			value.width,
-			value.height
-		]
-	};
-	else if (isInstanceOfWebGLObject(value, win) || typeof value === "object") return {
-		rr_type: value.constructor.name,
-		index: saveWebGLVar(value, win, ctx)
-	};
-	return value;
-}
-var serializeArgs = (args, win, ctx) => {
-	return args.map((arg) => serializeArg(arg, win, ctx));
-};
-var isInstanceOfWebGLObject = (value, win) => {
-	const supportedWebGLConstructorNames = [
-		"WebGLActiveInfo",
-		"WebGLBuffer",
-		"WebGLFramebuffer",
-		"WebGLProgram",
-		"WebGLRenderbuffer",
-		"WebGLShader",
-		"WebGLShaderPrecisionFormat",
-		"WebGLTexture",
-		"WebGLUniformLocation",
-		"WebGLVertexArrayObject",
-		"WebGLVertexArrayObjectOES"
-	].filter((name) => typeof win[name] === "function");
-	return Boolean(supportedWebGLConstructorNames.find((name) => value instanceof win[name]));
-};
-function initCanvas2DMutationObserver(cb, win, blockClass, blockSelector) {
-	const handlers = [];
-	const props2D = Object.getOwnPropertyNames(win.CanvasRenderingContext2D.prototype);
-	for (const prop of props2D) try {
-		if (typeof win.CanvasRenderingContext2D.prototype[prop] !== "function") continue;
-		const restoreHandler = patch(win.CanvasRenderingContext2D.prototype, prop, function(original) {
-			return function(...args) {
-				if (!isBlocked(this.canvas, blockClass, blockSelector, true)) setTimeout(() => {
-					const recordArgs = serializeArgs(args, win, this);
-					cb(this.canvas, {
-						type: CanvasContext["2D"],
-						property: prop,
-						args: recordArgs
-					});
-				}, 0);
-				return original.apply(this, args);
-			};
-		});
-		handlers.push(restoreHandler);
-	} catch {
-		const hookHandler = hookSetter(win.CanvasRenderingContext2D.prototype, prop, { set(v) {
-			cb(this.canvas, {
-				type: CanvasContext["2D"],
-				property: prop,
-				args: [v],
-				setter: true
-			});
-		} });
-		handlers.push(hookHandler);
-	}
-	return () => {
-		handlers.forEach((h) => h());
-	};
-}
-function getNormalizedContextName(contextType) {
-	return contextType === "experimental-webgl" ? "webgl" : contextType;
-}
-function initCanvasContextObserver(win, blockClass, blockSelector, setPreserveDrawingBufferToTrue) {
-	const handlers = [];
-	try {
-		const restoreHandler = patch(win.HTMLCanvasElement.prototype, "getContext", function(original) {
-			return function(contextType, ...args) {
-				if (!isBlocked(this, blockClass, blockSelector, true)) {
-					const ctxName = getNormalizedContextName(contextType);
-					if (!("__context" in this)) this.__context = ctxName;
-					if (setPreserveDrawingBufferToTrue && ["webgl", "webgl2"].includes(ctxName)) {
-						if (args[0] && typeof args[0] === "object") {
-							const contextAttributes = args[0];
-							if (!contextAttributes.preserveDrawingBuffer) contextAttributes.preserveDrawingBuffer = true;
-						} else args.splice(0, 1, { preserveDrawingBuffer: true });
-					}
-				}
-				return original.apply(this, [contextType, ...args]);
-			};
-		});
-		handlers.push(restoreHandler);
-	} catch {
-		console.error("failed to patch HTMLCanvasElement.prototype.getContext");
-	}
-	return () => {
-		handlers.forEach((h) => h());
-	};
-}
-function patchGLPrototype(prototype, type, cb, blockClass, blockSelector, win) {
-	const handlers = [];
-	const props = Object.getOwnPropertyNames(prototype);
-	for (const prop of props) {
-		if ([
-			"isContextLost",
-			"canvas",
-			"drawingBufferWidth",
-			"drawingBufferHeight"
-		].includes(prop)) continue;
-		try {
-			if (typeof prototype[prop] !== "function") continue;
-			const restoreHandler = patch(prototype, prop, function(original) {
-				return function(...args) {
-					const result = original.apply(this, args);
-					saveWebGLVar(result, win, this);
-					if ("tagName" in this.canvas && !isBlocked(this.canvas, blockClass, blockSelector, true)) {
-						const recordArgs = serializeArgs(args, win, this);
-						const mutation = {
-							type,
-							property: prop,
-							args: recordArgs
-						};
-						cb(this.canvas, mutation);
-					}
-					return result;
-				};
-			});
-			handlers.push(restoreHandler);
-		} catch {
-			const hookHandler = hookSetter(prototype, prop, { set(v) {
-				cb(this.canvas, {
-					type,
-					property: prop,
-					args: [v],
-					setter: true
-				});
-			} });
-			handlers.push(hookHandler);
-		}
-	}
-	return handlers;
-}
-function initCanvasWebGLMutationObserver(cb, win, blockClass, blockSelector) {
-	const handlers = [];
-	if (typeof win.WebGLRenderingContext !== "undefined") handlers.push(...patchGLPrototype(win.WebGLRenderingContext.prototype, CanvasContext.WebGL, cb, blockClass, blockSelector, win));
-	if (typeof win.WebGL2RenderingContext !== "undefined") handlers.push(...patchGLPrototype(win.WebGL2RenderingContext.prototype, CanvasContext.WebGL2, cb, blockClass, blockSelector, win));
-	return () => {
-		handlers.forEach((h) => h());
-	};
-}
-var jsContent = "(function() {\n	// ../../node_modules/base64-arraybuffer/dist/base64-arraybuffer.es5.js\n	var chars = \"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/\";\n	var lookup = typeof Uint8Array === \"undefined\" ? [] : /* @__PURE__ */ new Uint8Array(256);\n	for (var i = 0; i < chars.length; i++) lookup[chars.charCodeAt(i)] = i;\n	var encode = function(arraybuffer) {\n		var bytes = new Uint8Array(arraybuffer), i, len = bytes.length, base64 = \"\";\n		for (i = 0; i < len; i += 3) {\n			base64 += chars[bytes[i] >> 2];\n			base64 += chars[(bytes[i] & 3) << 4 | bytes[i + 1] >> 4];\n			base64 += chars[(bytes[i + 1] & 15) << 2 | bytes[i + 2] >> 6];\n			base64 += chars[bytes[i + 2] & 63];\n		}\n		if (len % 3 === 2) base64 = base64.substring(0, base64.length - 1) + \"=\";\n		else if (len % 3 === 1) base64 = base64.substring(0, base64.length - 2) + \"==\";\n		return base64;\n	};\n	// src/record/workers/image-bitmap-data-url-worker.ts\n	const lastBlobMap = /* @__PURE__ */ new Map();\n	const transparentBlobMap = /* @__PURE__ */ new Map();\n	async function getTransparentBlobFor(width, height, dataURLOptions) {\n		const id = `${width}-${height}`;\n		if (\"OffscreenCanvas\" in globalThis) {\n			if (transparentBlobMap.has(id)) return transparentBlobMap.get(id);\n			const offscreen = new OffscreenCanvas(width, height);\n			offscreen.getContext(\"2d\");\n			const base64 = encode(await (await offscreen.convertToBlob(dataURLOptions)).arrayBuffer());\n			transparentBlobMap.set(id, base64);\n			return base64;\n		} else return \"\";\n	}\n	const worker = self;\n	worker.onmessage = async function(e) {\n		if (\"OffscreenCanvas\" in globalThis) {\n			const { id, bitmap, width, height, dataURLOptions } = e.data;\n			const transparentBase64 = getTransparentBlobFor(width, height, dataURLOptions);\n			const offscreen = new OffscreenCanvas(width, height);\n			offscreen.getContext(\"2d\").drawImage(bitmap, 0, 0);\n			bitmap.close();\n			const blob = await offscreen.convertToBlob(dataURLOptions);\n			const type = blob.type;\n			const base64 = encode(await blob.arrayBuffer());\n			if (!lastBlobMap.has(id) && await transparentBase64 === base64) {\n				lastBlobMap.set(id, base64);\n				return worker.postMessage({ id });\n			}\n			if (lastBlobMap.get(id) === base64) return worker.postMessage({ id });\n			worker.postMessage({\n				id,\n				type,\n				base64,\n				width,\n				height\n			});\n			lastBlobMap.set(id, base64);\n		} else return worker.postMessage({ id: e.data.id });\n	};\n})();\n\n//# sourceMappingURL=image-bitmap-data-url-worker-NVDCVKXO.js.map";
-var blob = typeof self !== "undefined" && self.Blob && new Blob(["(self.URL || self.webkitURL).revokeObjectURL(self.location.href);", jsContent], { type: "text/javascript;charset=utf-8" });
-function WorkerWrapper(options) {
-	let objURL;
-	try {
-		objURL = blob && (self.URL || self.webkitURL).createObjectURL(blob);
-		if (!objURL) throw "";
-		const worker = new Worker(objURL, { name: options?.name });
-		worker.addEventListener("error", () => {
-			(self.URL || self.webkitURL).revokeObjectURL(objURL);
-		});
-		return worker;
-	} catch (e) {
-		return new Worker("data:text/javascript;charset=utf-8," + encodeURIComponent(jsContent), { name: options?.name });
-	}
-}
-var CanvasManager = class {
-	pendingCanvasMutations = /* @__PURE__ */ new Map();
-	rafStamps = {
-		latestId: 0,
-		invokeId: null
-	};
-	mirror;
-	mutationCb;
-	resetObservers;
-	frozen = false;
-	locked = false;
-	reset() {
-		this.pendingCanvasMutations.clear();
-		this.resetObservers && this.resetObservers();
-	}
-	freeze() {
-		this.frozen = true;
-	}
-	unfreeze() {
-		this.frozen = false;
-	}
-	lock() {
-		this.locked = true;
-	}
-	unlock() {
-		this.locked = false;
-	}
-	constructor(options) {
-		const { sampling = "all", win, blockClass, blockSelector, recordCanvas, dataURLOptions } = options;
-		this.mutationCb = options.mutationCb;
-		this.mirror = options.mirror;
-		if (recordCanvas && sampling === "all") this.initCanvasMutationObserver(win, blockClass, blockSelector);
-		if (recordCanvas && typeof sampling === "number") this.initCanvasFPSObserver(sampling, win, blockClass, blockSelector, { dataURLOptions });
-	}
-	processMutation = (target, mutation) => {
-		if (this.rafStamps.invokeId && this.rafStamps.latestId !== this.rafStamps.invokeId || !this.rafStamps.invokeId) this.rafStamps.invokeId = this.rafStamps.latestId;
-		if (!this.pendingCanvasMutations.has(target)) this.pendingCanvasMutations.set(target, []);
-		this.pendingCanvasMutations.get(target).push(mutation);
-	};
-	initCanvasFPSObserver(fps, win, blockClass, blockSelector, options) {
-		const canvasContextReset = initCanvasContextObserver(win, blockClass, blockSelector, true);
-		const snapshotInProgressMap = /* @__PURE__ */ new Map();
-		const worker = new WorkerWrapper();
-		worker.onmessage = (e) => {
-			const { id } = e.data;
-			snapshotInProgressMap.set(id, false);
-			if (!("base64" in e.data)) return;
-			const { base64, type, width, height } = e.data;
-			this.mutationCb({
-				id,
-				type: CanvasContext["2D"],
-				commands: [{
-					property: "clearRect",
-					args: [
-						0,
-						0,
-						width,
-						height
-					]
-				}, {
-					property: "drawImage",
-					args: [
-						{
-							rr_type: "ImageBitmap",
-							args: [{
-								rr_type: "Blob",
-								data: [{
-									rr_type: "ArrayBuffer",
-									base64
-								}],
-								type
-							}]
-						},
-						0,
-						0
-					]
-				}]
-			});
-		};
-		const timeBetweenSnapshots = 1e3 / fps;
-		let lastSnapshotTime = 0;
-		let rafId;
-		const getCanvas = () => {
-			const matchedCanvas = [];
-			win.document.querySelectorAll("canvas").forEach((canvas) => {
-				if (!isBlocked(canvas, blockClass, blockSelector, true)) matchedCanvas.push(canvas);
-			});
-			return matchedCanvas;
-		};
-		const takeCanvasSnapshots = (timestamp) => {
-			if (lastSnapshotTime && timestamp - lastSnapshotTime < timeBetweenSnapshots) {
-				rafId = requestAnimationFrame(takeCanvasSnapshots);
-				return;
-			}
-			lastSnapshotTime = timestamp;
-			getCanvas().forEach(async (canvas) => {
-				const id = this.mirror.getId(canvas);
-				if (snapshotInProgressMap.get(id)) return;
-				if (canvas.width === 0 || canvas.height === 0) return;
-				snapshotInProgressMap.set(id, true);
-				if (["webgl", "webgl2"].includes(canvas.__context)) {
-					const context = canvas.getContext(canvas.__context);
-					if (context?.getContextAttributes()?.preserveDrawingBuffer === false) context.clear(context.COLOR_BUFFER_BIT);
-				}
-				const bitmap = await createImageBitmap(canvas);
-				worker.postMessage({
-					id,
-					bitmap,
-					width: canvas.width,
-					height: canvas.height,
-					dataURLOptions: options.dataURLOptions
-				}, [bitmap]);
-			});
-			rafId = requestAnimationFrame(takeCanvasSnapshots);
-		};
-		rafId = requestAnimationFrame(takeCanvasSnapshots);
-		this.resetObservers = () => {
-			canvasContextReset();
-			cancelAnimationFrame(rafId);
-		};
-	}
-	initCanvasMutationObserver(win, blockClass, blockSelector) {
-		this.startRAFTimestamping();
-		this.startPendingCanvasMutationFlusher();
-		const canvasContextReset = initCanvasContextObserver(win, blockClass, blockSelector, false);
-		const canvas2DReset = initCanvas2DMutationObserver(this.processMutation.bind(this), win, blockClass, blockSelector);
-		const canvasWebGL1and2Reset = initCanvasWebGLMutationObserver(this.processMutation.bind(this), win, blockClass, blockSelector);
-		this.resetObservers = () => {
-			canvasContextReset();
-			canvas2DReset();
-			canvasWebGL1and2Reset();
-		};
-	}
-	startPendingCanvasMutationFlusher() {
-		requestAnimationFrame(() => this.flushPendingCanvasMutations());
-	}
-	startRAFTimestamping() {
-		const setLatestRAFTimestamp = (timestamp) => {
-			this.rafStamps.latestId = timestamp;
-			requestAnimationFrame(setLatestRAFTimestamp);
-		};
-		requestAnimationFrame(setLatestRAFTimestamp);
-	}
-	flushPendingCanvasMutations() {
-		this.pendingCanvasMutations.forEach((_values, canvas) => {
-			const id = this.mirror.getId(canvas);
-			this.flushPendingCanvasMutationFor(canvas, id);
-		});
-		requestAnimationFrame(() => this.flushPendingCanvasMutations());
-	}
-	flushPendingCanvasMutationFor(canvas, id) {
-		if (this.frozen || this.locked) return;
-		const valuesWithType = this.pendingCanvasMutations.get(canvas);
-		if (!valuesWithType || id === -1) return;
-		const values = valuesWithType.map((value) => {
-			const { type, ...rest } = value;
-			return rest;
-		});
-		const { type } = valuesWithType[0];
-		this.mutationCb({
-			id,
-			type,
-			commands: values
-		});
-		this.pendingCanvasMutations.delete(canvas);
-	}
-};
-var StylesheetManager = class {
-	trackedLinkElements = /* @__PURE__ */ new WeakSet();
-	mutationCb;
-	adoptedStyleSheetCb;
-	styleMirror = new StyleSheetMirror();
-	constructor(options) {
-		this.mutationCb = options.mutationCb;
-		this.adoptedStyleSheetCb = options.adoptedStyleSheetCb;
-	}
-	attachLinkElement(linkEl, childSn) {
-		if ("_cssText" in childSn.attributes) this.mutationCb({
-			adds: [],
-			removes: [],
-			texts: [],
-			attributes: [{
-				id: childSn.id,
-				attributes: childSn.attributes
-			}]
-		});
-		this.trackLinkElement(linkEl);
-	}
-	trackLinkElement(linkEl) {
-		if (this.trackedLinkElements.has(linkEl)) return;
-		this.trackedLinkElements.add(linkEl);
-		this.trackStylesheetInLinkElement(linkEl);
-	}
-	adoptStyleSheets(sheets, hostId) {
-		if (sheets.length === 0) return;
-		const adoptedStyleSheetData = {
-			id: hostId,
-			styleIds: []
-		};
-		const styles = [];
-		for (const sheet of sheets) {
-			let styleId;
-			if (!this.styleMirror.has(sheet)) {
-				styleId = this.styleMirror.add(sheet);
-				styles.push({
-					styleId,
-					rules: Array.from(sheet.rules || CSSRule, (r, index) => ({
-						rule: stringifyRule(r, sheet.href),
-						index
-					}))
-				});
-			} else styleId = this.styleMirror.getId(sheet);
-			adoptedStyleSheetData.styleIds.push(styleId);
-		}
-		if (styles.length > 0) adoptedStyleSheetData.styles = styles;
-		this.adoptedStyleSheetCb(adoptedStyleSheetData);
-	}
-	reset() {
-		this.styleMirror.reset();
-		this.trackedLinkElements = /* @__PURE__ */ new WeakSet();
-	}
-	trackStylesheetInLinkElement(_linkEl) {}
-};
-/**
-* Keeps a log of nodes that could show up in multiple mutation buffer but shouldn't be handled twice.
-*/
-var ProcessedNodeManager = class {
-	nodeMap = /* @__PURE__ */ new WeakMap();
-	active = false;
-	inOtherBuffer(node, thisBuffer) {
-		const buffers = this.nodeMap.get(node);
-		return buffers && Array.from(buffers).some((buffer) => buffer !== thisBuffer);
-	}
-	add(node, buffer) {
-		if (!this.active) {
-			this.active = true;
-			requestAnimationFrame(() => {
-				this.nodeMap = /* @__PURE__ */ new WeakMap();
-				this.active = false;
-			});
-		}
-		this.nodeMap.set(node, (this.nodeMap.get(node) || /* @__PURE__ */ new Set()).add(buffer));
-	}
-	destroy() {}
-};
-var wrappedEmit;
-var takeFullSnapshot$1;
-var canvasManager;
-var recording = false;
-try {
-	if (Array.from([1], (x) => x * 2)[0] !== 2) {
-		const cleanFrame = document.createElement("iframe");
-		document.body.appendChild(cleanFrame);
-		Array.from = cleanFrame.contentWindow?.Array.from || Array.from;
-		document.body.removeChild(cleanFrame);
-	}
-} catch (err) {
-	console.debug("Unable to override Array.from", err);
-}
-var mirror = createMirror$2();
-function record(options = {}) {
-	const { emit, checkoutEveryNms, checkoutEveryNth, blockClass = "rr-block", blockSelector = null, ignoreClass = "rr-ignore", ignoreSelector = null, maskTextClass = "rr-mask", maskTextSelector = null, inlineStylesheet = true, maskAllInputs, maskInputOptions: _maskInputOptions, slimDOMOptions: _slimDOMOptions, maskInputFn, maskTextFn, hooks, packFn, sampling = {}, dataURLOptions = {}, mousemoveWait, recordDOM = true, recordCanvas = false, recordCrossOriginIframes = false, recordAfter = options.recordAfter === "DOMContentLoaded" ? options.recordAfter : "load", userTriggeredOnInput = false, collectFonts = false, inlineImages = false, plugins, keepIframeSrcFn = () => false, ignoreCSSAttributes = /* @__PURE__ */ new Set([]), errorHandler } = options;
-	registerErrorHandler(errorHandler);
-	const inEmittingFrame = recordCrossOriginIframes ? window.parent === window : true;
-	let passEmitsToParent = false;
-	if (!inEmittingFrame) try {
-		if (window.parent.document) passEmitsToParent = false;
-	} catch (e) {
-		passEmitsToParent = true;
-	}
-	if (inEmittingFrame && !emit) throw new Error("emit function is required");
-	if (!inEmittingFrame && !passEmitsToParent) return () => {};
-	if (mousemoveWait !== void 0 && sampling.mousemove === void 0) sampling.mousemove = mousemoveWait;
-	mirror.reset();
-	const maskInputOptions = maskAllInputs === true ? {
-		color: true,
-		date: true,
-		"datetime-local": true,
-		email: true,
-		month: true,
-		number: true,
-		range: true,
-		search: true,
-		tel: true,
-		text: true,
-		time: true,
-		url: true,
-		week: true,
-		textarea: true,
-		select: true,
-		password: true
-	} : _maskInputOptions !== void 0 ? _maskInputOptions : { password: true };
-	const slimDOMOptions = slimDOMDefaults(_slimDOMOptions);
-	polyfill$1();
-	let lastFullSnapshotEvent;
-	let incrementalSnapshotCount = 0;
-	const eventProcessor = (e) => {
-		for (const plugin of plugins || []) if (plugin.eventProcessor) e = plugin.eventProcessor(e);
-		if (packFn && !passEmitsToParent) e = packFn(e);
-		return e;
-	};
-	wrappedEmit = (r, isCheckout) => {
-		const e = r;
-		e.timestamp = nowTimestamp();
-		if (e.type !== EventType.FullSnapshot && !(e.type === EventType.IncrementalSnapshot && e.data.source === IncrementalSource.Mutation)) {
-			canvasManager.unfreeze();
-			for (const buf of mutationBuffers) if (buf.isFrozen()) buf.unfreeze();
-			else break;
-		}
-		if (inEmittingFrame) emit?.(eventProcessor(e), isCheckout);
-		else if (passEmitsToParent) {
-			const message = {
-				type: "rrweb",
-				event: eventProcessor(e),
-				origin: window.location.origin,
-				isCheckout
-			};
-			window.parent.postMessage(message, "*");
-		}
-		if (e.type === EventType.FullSnapshot) {
-			lastFullSnapshotEvent = e;
-			incrementalSnapshotCount = 0;
-		} else if (e.type === EventType.IncrementalSnapshot) {
-			if (e.data.source === IncrementalSource.Mutation && e.data.isAttachIframe) return;
-			incrementalSnapshotCount++;
-			const exceedCount = checkoutEveryNth && incrementalSnapshotCount >= checkoutEveryNth;
-			const exceedTime = checkoutEveryNms && e.timestamp - lastFullSnapshotEvent.timestamp > checkoutEveryNms;
-			if (exceedCount || exceedTime) takeFullSnapshot$1(true);
-		}
-	};
-	const wrappedMutationEmit = (m) => {
-		wrappedEmit({
-			type: EventType.IncrementalSnapshot,
-			data: {
-				source: IncrementalSource.Mutation,
-				...m
-			}
-		});
-	};
-	const wrappedScrollEmit = (p) => wrappedEmit({
-		type: EventType.IncrementalSnapshot,
-		data: {
-			source: IncrementalSource.Scroll,
-			...p
-		}
-	});
-	const wrappedCanvasMutationEmit = (p) => wrappedEmit({
-		type: EventType.IncrementalSnapshot,
-		data: {
-			source: IncrementalSource.CanvasMutation,
-			...p
-		}
-	});
-	const wrappedAdoptedStyleSheetEmit = (a) => wrappedEmit({
-		type: EventType.IncrementalSnapshot,
-		data: {
-			source: IncrementalSource.AdoptedStyleSheet,
-			...a
-		}
-	});
-	const stylesheetManager = new StylesheetManager({
-		mutationCb: wrappedMutationEmit,
-		adoptedStyleSheetCb: wrappedAdoptedStyleSheetEmit
-	});
-	const iframeManager = new IframeManager({
-		mirror,
-		mutationCb: wrappedMutationEmit,
-		stylesheetManager,
-		recordCrossOriginIframes,
-		wrappedEmit
-	});
-	/**
-	* Exposes mirror to the plugins
-	*/
-	for (const plugin of plugins || []) if (plugin.getMirror) plugin.getMirror({
-		nodeMirror: mirror,
-		crossOriginIframeMirror: iframeManager.crossOriginIframeMirror,
-		crossOriginIframeStyleMirror: iframeManager.crossOriginIframeStyleMirror
-	});
-	const processedNodeManager = new ProcessedNodeManager();
-	canvasManager = new CanvasManager({
-		recordCanvas,
-		mutationCb: wrappedCanvasMutationEmit,
-		win: window,
-		blockClass,
-		blockSelector,
-		mirror,
-		sampling: sampling.canvas,
-		dataURLOptions
-	});
-	const shadowDomManager = new ShadowDomManager({
-		mutationCb: wrappedMutationEmit,
-		scrollCb: wrappedScrollEmit,
-		bypassOptions: {
-			blockClass,
-			blockSelector,
-			maskTextClass,
-			maskTextSelector,
-			inlineStylesheet,
-			maskInputOptions,
-			dataURLOptions,
-			maskTextFn,
-			maskInputFn,
-			recordCanvas,
-			inlineImages,
-			sampling,
-			slimDOMOptions,
-			iframeManager,
-			stylesheetManager,
-			canvasManager,
-			keepIframeSrcFn,
-			processedNodeManager
-		},
-		mirror
-	});
-	takeFullSnapshot$1 = (isCheckout = false) => {
-		if (!recordDOM) return;
-		wrappedEmit({
-			type: EventType.Meta,
-			data: {
-				href: window.location.href,
-				width: getWindowWidth(),
-				height: getWindowHeight()
-			}
-		}, isCheckout);
-		stylesheetManager.reset();
-		shadowDomManager.init();
-		canvasManager.lock();
-		mutationBuffers.forEach((buf) => buf.lock());
-		const node = snapshot(document, {
-			mirror,
-			blockClass,
-			blockSelector,
-			maskTextClass,
-			maskTextSelector,
-			inlineStylesheet,
-			maskAllInputs: maskInputOptions,
-			maskTextFn,
-			maskInputFn,
-			slimDOM: slimDOMOptions,
-			dataURLOptions,
-			recordCanvas,
-			inlineImages,
-			onSerialize: (n) => {
-				if (isSerializedIframe(n, mirror)) iframeManager.addIframe(n);
-				if (isSerializedStylesheet(n, mirror)) stylesheetManager.trackLinkElement(n);
-				if (hasShadowRoot(n)) shadowDomManager.addShadowRoot(src_default.shadowRoot(n), document);
-			},
-			onIframeLoad: (iframe, childSn) => {
-				iframeManager.attachIframe(iframe, childSn);
-				shadowDomManager.observeAttachShadow(iframe);
-			},
-			onStylesheetLoad: (linkEl, childSn) => {
-				stylesheetManager.attachLinkElement(linkEl, childSn);
-			},
-			keepIframeSrcFn
-		});
-		if (!node) return console.warn("Failed to snapshot the document");
-		wrappedEmit({
-			type: EventType.FullSnapshot,
-			data: {
-				node,
-				initialOffset: getWindowScroll(window)
-			}
-		}, isCheckout);
-		canvasManager.unlock();
-		mutationBuffers.forEach((buf) => buf.unlock());
-		if (document.adoptedStyleSheets && document.adoptedStyleSheets.length > 0) stylesheetManager.adoptStyleSheets(document.adoptedStyleSheets, mirror.getId(document));
-	};
-	try {
-		const handlers = [];
-		const observe = (doc) => {
-			return callbackWrapper(initObservers)({
-				mutationCb: wrappedMutationEmit,
-				mousemoveCb: (positions, source) => wrappedEmit({
-					type: EventType.IncrementalSnapshot,
-					data: {
-						source,
-						positions
-					}
-				}),
-				mouseInteractionCb: (d) => wrappedEmit({
-					type: EventType.IncrementalSnapshot,
-					data: {
-						source: IncrementalSource.MouseInteraction,
-						...d
-					}
-				}),
-				scrollCb: wrappedScrollEmit,
-				viewportResizeCb: (d) => wrappedEmit({
-					type: EventType.IncrementalSnapshot,
-					data: {
-						source: IncrementalSource.ViewportResize,
-						...d
-					}
-				}),
-				inputCb: (v) => wrappedEmit({
-					type: EventType.IncrementalSnapshot,
-					data: {
-						source: IncrementalSource.Input,
-						...v
-					}
-				}),
-				mediaInteractionCb: (p) => wrappedEmit({
-					type: EventType.IncrementalSnapshot,
-					data: {
-						source: IncrementalSource.MediaInteraction,
-						...p
-					}
-				}),
-				styleSheetRuleCb: (r) => wrappedEmit({
-					type: EventType.IncrementalSnapshot,
-					data: {
-						source: IncrementalSource.StyleSheetRule,
-						...r
-					}
-				}),
-				styleDeclarationCb: (r) => wrappedEmit({
-					type: EventType.IncrementalSnapshot,
-					data: {
-						source: IncrementalSource.StyleDeclaration,
-						...r
-					}
-				}),
-				canvasMutationCb: wrappedCanvasMutationEmit,
-				fontCb: (p) => wrappedEmit({
-					type: EventType.IncrementalSnapshot,
-					data: {
-						source: IncrementalSource.Font,
-						...p
-					}
-				}),
-				selectionCb: (p) => {
-					wrappedEmit({
-						type: EventType.IncrementalSnapshot,
-						data: {
-							source: IncrementalSource.Selection,
-							...p
-						}
-					});
-				},
-				customElementCb: (c) => {
-					wrappedEmit({
-						type: EventType.IncrementalSnapshot,
-						data: {
-							source: IncrementalSource.CustomElement,
-							...c
-						}
-					});
-				},
-				blockClass,
-				ignoreClass,
-				ignoreSelector,
-				maskTextClass,
-				maskTextSelector,
-				maskInputOptions,
-				inlineStylesheet,
-				sampling,
-				recordDOM,
-				recordCanvas,
-				inlineImages,
-				userTriggeredOnInput,
-				collectFonts,
-				doc,
-				maskInputFn,
-				maskTextFn,
-				keepIframeSrcFn,
-				blockSelector,
-				slimDOMOptions,
-				dataURLOptions,
-				mirror,
-				iframeManager,
-				stylesheetManager,
-				shadowDomManager,
-				processedNodeManager,
-				canvasManager,
-				ignoreCSSAttributes,
-				plugins: plugins?.filter((p) => p.observer)?.map((p) => ({
-					observer: p.observer,
-					options: p.options,
-					callback: (payload) => wrappedEmit({
-						type: EventType.Plugin,
-						data: {
-							plugin: p.name,
-							payload
-						}
-					})
-				})) || []
-			}, hooks);
-		};
-		const iframeObservers = /* @__PURE__ */ new Map();
-		iframeManager.addLoadListener((iframeEl) => {
-			try {
-				const doc = iframeEl.contentDocument;
-				if (iframeObservers.has(doc)) return;
-				iframeObservers.set(doc, observe(doc));
-			} catch (error) {
-				console.warn(error);
-			}
-		});
-		iframeManager.addUnloadListener((doc) => {
-			const stopObserving = iframeObservers.get(doc);
-			if (!stopObserving) return;
-			iframeObservers.delete(doc);
-			stopObserving();
-			shadowDomManager.removeShadowRootsIn(doc);
-			mirror.removeNodeFromMap(doc);
-		});
-		const init = () => {
-			takeFullSnapshot$1();
-			handlers.push(observe(document));
-			recording = true;
-		};
-		if (["interactive", "complete"].includes(document.readyState)) init();
-		else {
-			handlers.push(on("DOMContentLoaded", () => {
-				wrappedEmit({
-					type: EventType.DomContentLoaded,
-					data: {}
-				});
-				if (recordAfter === "DOMContentLoaded") init();
-			}));
-			handlers.push(on("load", () => {
-				wrappedEmit({
-					type: EventType.Load,
-					data: {}
-				});
-				if (recordAfter === "load") init();
-			}, window));
-		}
-		return () => {
-			[...handlers, ...iframeObservers.values()].forEach((handler) => {
-				try {
-					handler();
-				} catch (error) {
-					/**
-					* https://github.com/rrweb-io/rrweb/pull/1695
-					* This error can occur in a known scenario:
-					* If an iframe is initially same-origin and observed, but later its 
-					location is changed in an opaque way to a cross-origin URL (perhaps within the iframe via its `document.location` or a redirect) 
-					* attempting to execute the handler in the stop record function will 
-					throw a "cannot access cross-origin frame" error.
-					* This error is expected and can be safely ignored.
-					*/
-					if (!String(error).toLowerCase().includes("cross-origin")) console.warn(error);
-				}
-			});
-			iframeObservers.clear();
-			iframeManager.destroy();
-			processedNodeManager.destroy();
-			shadowDomManager.reset();
-			canvasManager.reset();
-			recording = false;
-			unregisterErrorHandler();
-		};
-	} catch (error) {
-		console.warn(error);
-	}
-}
-record.addCustomEvent = (tag, payload) => {
-	if (!recording) throw new Error("please add custom event after start recording");
-	wrappedEmit({
-		type: EventType.Custom,
-		data: {
-			tag,
-			payload
-		}
-	});
-};
-record.addAnnotation = (annotation) => {
-	if (!recording) throw new Error("please add annotation after recording started");
-	wrappedEmit({
-		type: EventType.Annotation,
-		data: annotation
-	});
-};
-record.freezePage = () => {
-	canvasManager.freeze();
-	mutationBuffers.forEach((buf) => buf.freeze());
-};
-record.takeFullSnapshot = (isCheckout) => {
-	if (!recording) throw new Error("please take full snapshot after start recording");
-	takeFullSnapshot$1(isCheckout);
-};
-record.mirror = mirror;
 var mitt_exports = /* @__PURE__ */ __exportAll({ default: () => mitt_default });
 function mitt_default(n) {
 	return {
@@ -13229,234 +13212,17 @@ function mitt_default(n) {
 		}
 	};
 }
-/**
-* A fork version of https://github.com/iamdustan/smoothscroll
-* Add support of customize target window and document
-*/
-function polyfill(w = window, d = document) {
-	if ("scrollBehavior" in d.documentElement.style && w.__forceSmoothScrollPolyfill__ !== true) return;
-	const Element = w.HTMLElement || w.Element;
-	const SCROLL_TIME = 468;
-	const original = {
-		scroll: w.scroll || w.scrollTo,
-		scrollBy: w.scrollBy,
-		elementScroll: Element.prototype.scroll || scrollElement,
-		scrollIntoView: Element.prototype.scrollIntoView
-	};
-	const now = w.performance && w.performance.now ? w.performance.now.bind(w.performance) : Date.now;
-	/**
-	* indicates if a the current browser is made by Microsoft
-	* @method isMicrosoftBrowser
-	* @param {String} userAgent
-	* @returns {Boolean}
-	*/
-	function isMicrosoftBrowser(userAgent) {
-		return new RegExp([
-			"MSIE ",
-			"Trident/",
-			"Edge/"
-		].join("|")).test(userAgent);
-	}
-	const ROUNDING_TOLERANCE = isMicrosoftBrowser(w.navigator.userAgent) ? 1 : 0;
-	/**
-	* changes scroll position inside an element
-	* @method scrollElement
-	* @param {Number} x
-	* @param {Number} y
-	* @returns {undefined}
-	*/
-	function scrollElement(x, y) {
-		this.scrollLeft = x;
-		this.scrollTop = y;
-	}
-	/**
-	* returns result of applying ease math function to a number
-	* @method ease
-	* @param {Number} k
-	* @returns {Number}
-	*/
-	function ease(k) {
-		return .5 * (1 - Math.cos(Math.PI * k));
-	}
-	/**
-	* indicates if a smooth behavior should be applied
-	* @method shouldBailOut
-	* @param {Number|Object} firstArg
-	* @returns {Boolean}
-	*/
-	function shouldBailOut(firstArg) {
-		if (firstArg === null || typeof firstArg !== "object" || firstArg.behavior === void 0 || firstArg.behavior === "auto" || firstArg.behavior === "instant") return true;
-		if (typeof firstArg === "object" && firstArg.behavior === "smooth") return false;
-		throw new TypeError("behavior member of ScrollOptions " + firstArg.behavior + " is not a valid value for enumeration ScrollBehavior.");
-	}
-	/**
-	* indicates if an element has scrollable space in the provided axis
-	* @method hasScrollableSpace
-	* @param {Node} el
-	* @param {String} axis
-	* @returns {Boolean}
-	*/
-	function hasScrollableSpace(el, axis) {
-		if (axis === "Y") return el.clientHeight + ROUNDING_TOLERANCE < el.scrollHeight;
-		if (axis === "X") return el.clientWidth + ROUNDING_TOLERANCE < el.scrollWidth;
-	}
-	/**
-	* indicates if an element has a scrollable overflow property in the axis
-	* @method canOverflow
-	* @param {Node} el
-	* @param {String} axis
-	* @returns {Boolean}
-	*/
-	function canOverflow(el, axis) {
-		const overflowValue = w.getComputedStyle(el, null)["overflow" + axis];
-		return overflowValue === "auto" || overflowValue === "scroll";
-	}
-	/**
-	* indicates if an element can be scrolled in either axis
-	* @method isScrollable
-	* @param {Node} el
-	* @param {String} axis
-	* @returns {Boolean}
-	*/
-	function isScrollable(el) {
-		const isScrollableY = hasScrollableSpace(el, "Y") && canOverflow(el, "Y");
-		const isScrollableX = hasScrollableSpace(el, "X") && canOverflow(el, "X");
-		return isScrollableY || isScrollableX;
-	}
-	/**
-	* finds scrollable parent of an element
-	* @method findScrollableParent
-	* @param {Node} el
-	* @returns {Node} el
-	*/
-	function findScrollableParent(el) {
-		while (el !== d.body && isScrollable(el) === false) el = el.parentNode || el.host;
-		return el;
-	}
-	/**
-	* self invoked function that, given a context, steps through scrolling
-	* @method step
-	* @param {Object} context
-	* @returns {undefined}
-	*/
-	function step(context) {
-		const time = now();
-		let value;
-		let currentX;
-		let currentY;
-		let elapsed = (time - context.startTime) / SCROLL_TIME;
-		elapsed = elapsed > 1 ? 1 : elapsed;
-		value = ease(elapsed);
-		currentX = context.startX + (context.x - context.startX) * value;
-		currentY = context.startY + (context.y - context.startY) * value;
-		context.method.call(context.scrollable, currentX, currentY);
-		if (currentX !== context.x || currentY !== context.y) w.requestAnimationFrame(step.bind(w, context));
-	}
-	/**
-	* scrolls window or element with a smooth behavior
-	* @method smoothScroll
-	* @param {Object|Node} el
-	* @param {Number} x
-	* @param {Number} y
-	* @returns {undefined}
-	*/
-	function smoothScroll(el, x, y) {
-		let scrollable;
-		let startX;
-		let startY;
-		let method;
-		const startTime = now();
-		if (el === d.body) {
-			scrollable = w;
-			startX = w.scrollX || w.pageXOffset;
-			startY = w.scrollY || w.pageYOffset;
-			method = original.scroll;
-		} else {
-			scrollable = el;
-			startX = el.scrollLeft;
-			startY = el.scrollTop;
-			method = scrollElement;
-		}
-		step({
-			scrollable,
-			method,
-			startTime,
-			startX,
-			startY,
-			x,
-			y
-		});
-	}
-	w.scroll = w.scrollTo = function() {
-		if (arguments[0] === void 0) return;
-		if (shouldBailOut(arguments[0]) === true) {
-			original.scroll.call(w, arguments[0].left !== void 0 ? arguments[0].left : typeof arguments[0] !== "object" ? arguments[0] : w.scrollX || w.pageXOffset, arguments[0].top !== void 0 ? arguments[0].top : arguments[1] !== void 0 ? arguments[1] : w.scrollY || w.pageYOffset);
-			return;
-		}
-		smoothScroll.call(w, d.body, arguments[0].left !== void 0 ? ~~arguments[0].left : w.scrollX || w.pageXOffset, arguments[0].top !== void 0 ? ~~arguments[0].top : w.scrollY || w.pageYOffset);
-	};
-	w.scrollBy = function() {
-		if (arguments[0] === void 0) return;
-		if (shouldBailOut(arguments[0])) {
-			original.scrollBy.call(w, arguments[0].left !== void 0 ? arguments[0].left : typeof arguments[0] !== "object" ? arguments[0] : 0, arguments[0].top !== void 0 ? arguments[0].top : arguments[1] !== void 0 ? arguments[1] : 0);
-			return;
-		}
-		smoothScroll.call(w, d.body, ~~arguments[0].left + (w.scrollX || w.pageXOffset), ~~arguments[0].top + (w.scrollY || w.pageYOffset));
-	};
-	Element.prototype.scroll = Element.prototype.scrollTo = function() {
-		if (arguments[0] === void 0) return;
-		if (shouldBailOut(arguments[0]) === true) {
-			if (typeof arguments[0] === "number" && arguments[1] === void 0) throw new SyntaxError("Value could not be converted");
-			original.elementScroll.call(this, arguments[0].left !== void 0 ? ~~arguments[0].left : typeof arguments[0] !== "object" ? ~~arguments[0] : this.scrollLeft, arguments[0].top !== void 0 ? ~~arguments[0].top : arguments[1] !== void 0 ? ~~arguments[1] : this.scrollTop);
-			return;
-		}
-		const left = arguments[0].left;
-		const top = arguments[0].top;
-		smoothScroll.call(this, this, typeof left === "undefined" ? this.scrollLeft : ~~left, typeof top === "undefined" ? this.scrollTop : ~~top);
-	};
-	Element.prototype.scrollBy = function() {
-		if (arguments[0] === void 0) return;
-		if (shouldBailOut(arguments[0]) === true) {
-			original.elementScroll.call(this, arguments[0].left !== void 0 ? ~~arguments[0].left + this.scrollLeft : ~~arguments[0] + this.scrollLeft, arguments[0].top !== void 0 ? ~~arguments[0].top + this.scrollTop : ~~arguments[1] + this.scrollTop);
-			return;
-		}
-		this.scroll({
-			left: ~~arguments[0].left + this.scrollLeft,
-			top: ~~arguments[0].top + this.scrollTop,
-			behavior: arguments[0].behavior
-		});
-	};
-	Element.prototype.scrollIntoView = function() {
-		if (shouldBailOut(arguments[0]) === true) {
-			original.scrollIntoView.call(this, arguments[0] === void 0 ? true : arguments[0]);
-			return;
-		}
-		const scrollableParent = findScrollableParent(this);
-		const parentRects = scrollableParent.getBoundingClientRect();
-		const clientRects = this.getBoundingClientRect();
-		if (scrollableParent !== d.body) {
-			smoothScroll.call(this, scrollableParent, scrollableParent.scrollLeft + clientRects.left - parentRects.left, scrollableParent.scrollTop + clientRects.top - parentRects.top);
-			if (w.getComputedStyle(scrollableParent).position !== "fixed") w.scrollBy({
-				left: parentRects.left,
-				top: parentRects.top,
-				behavior: "smooth"
-			});
-		} else w.scrollBy({
-			left: clientRects.left,
-			top: clientRects.top,
-			behavior: "smooth"
-		});
-	};
-}
 var Timer = class {
 	timeOffset = 0;
 	speed;
 	actions;
 	raf = null;
 	lastTimestamp;
+	onExhausted;
 	constructor(actions = [], config) {
 		this.actions = actions;
 		this.speed = config.speed;
+		this.onExhausted = config.onExhausted;
 	}
 	/**
 	* Add an action, possibly after the timer starts.
@@ -13489,8 +13255,12 @@ var Timer = class {
 				action.doAction();
 			} else break;
 		}
+		if (this.raf === null) return;
 		if (this.actions.length > 0) this.raf = requestAnimationFrame(this.rafCheck.bind(this));
-		else this.raf = true;
+		else {
+			if (this.onExhausted) this.onExhausted();
+			this.raf = true;
+		}
 	}
 	clear() {
 		if (this.raf) {
@@ -13504,6 +13274,9 @@ var Timer = class {
 	}
 	isActive() {
 		return this.raf !== null;
+	}
+	hasUpcomingActions() {
+		return this.actions.length > 0;
 	}
 	findActionIndex(action) {
 		let start = 0;
@@ -13738,13 +13511,55 @@ function discardPriorSnapshots(events, baselineTime) {
 	}
 	return events;
 }
-function createPlayerService(context, { getCastFn, applyEventsSynchronously, emitter }) {
-	return v(s({
+function findEventIndex(events, timestamp) {
+	let lo = 0;
+	let hi = events.length;
+	while (lo < hi) {
+		const mid = lo + hi >> 1;
+		if (events[mid].timestamp < timestamp) lo = mid + 1;
+		else hi = mid;
+	}
+	return lo;
+}
+function createPlayerService(context, { getCastFn, applyEventsSynchronously, emitter, isStallMarker }) {
+	const scheduleEvents = (ctx, events) => {
+		const { timer, baselineTime } = ctx;
+		for (const event of events) {
+			addDelay(event, baselineTime);
+			if (isStallMarker(event)) {
+				timer.addAction({
+					doAction: () => stallMarkerReached(event),
+					delay: event.delay
+				});
+				return;
+			}
+			const castFn = getCastFn(event, false);
+			timer.addAction({
+				doAction: () => {
+					castFn();
+				},
+				delay: event.delay
+			});
+		}
+	};
+	const stallMarkerReached = (marker) => {
+		const ctx = service.state.context;
+		const markerIndex = ctx.events.indexOf(marker);
+		if (!isStallMarker(marker) || markerIndex === -1) {
+			const scheduleFrom = markerIndex !== -1 ? markerIndex : findEventIndex(ctx.events, marker.timestamp);
+			scheduleEvents(ctx, ctx.events.slice(scheduleFrom));
+		} else service.send({ type: "STALL" });
+	};
+	const service = v(s({
 		id: "player",
 		context,
 		initial: "paused",
 		states: {
 			playing: { on: {
+				PLAY: {
+					target: "playing",
+					actions: ["recordTimeOffset", "play"]
+				},
 				PAUSE: {
 					target: "paused",
 					actions: ["pause"]
@@ -13757,10 +13572,7 @@ function createPlayerService(context, { getCastFn, applyEventsSynchronously, emi
 					target: "paused",
 					actions: ["resetLastPlayedEvent", "pause"]
 				},
-				ADD_EVENT: {
-					target: "playing",
-					actions: ["addEvent"]
-				}
+				STALL: { target: "stalled" }
 			} },
 			paused: { on: {
 				PLAY: {
@@ -13771,27 +13583,35 @@ function createPlayerService(context, { getCastFn, applyEventsSynchronously, emi
 					target: "paused",
 					actions: "castEvent"
 				},
+				STALL: { target: "stalled" },
 				TO_LIVE: {
 					target: "live",
 					actions: ["startLive"]
-				},
-				ADD_EVENT: {
-					target: "paused",
-					actions: ["addEvent"]
 				}
 			} },
-			live: { on: {
-				ADD_EVENT: {
-					target: "live",
-					actions: ["addEvent"]
-				},
-				CAST_EVENT: {
-					target: "live",
-					actions: ["castEvent"]
+			stalled: {
+				entry: ["pause", "stallStart"],
+				exit: ["stallEnd"],
+				on: {
+					PLAY: {
+						target: "playing",
+						actions: ["recordTimeOffset", "play"]
+					},
+					PAUSE: {
+						target: "paused",
+						actions: ["pause"]
+					},
+					CAST_EVENT: { actions: "castEvent" }
 				}
-			} }
+			},
+			live: { on: { CAST_EVENT: {
+				target: "live",
+				actions: ["castEvent"]
+			} } }
 		}
 	}, { actions: {
+		stallStart: () => emitter.emit(ReplayerEvents.StallStart),
+		stallEnd: () => emitter.emit(ReplayerEvents.StallEnd),
 		castEvent: o({ lastPlayedEvent: (ctx, event) => {
 			if (event.type === "CAST_EVENT") return event.payload.event;
 			return ctx.lastPlayedEvent;
@@ -13814,20 +13634,22 @@ function createPlayerService(context, { getCastFn, applyEventsSynchronously, emi
 			if (lastPlayedEvent?.type === EventType.IncrementalSnapshot && lastPlayedEvent.data.source === IncrementalSource.MouseMove) lastPlayedTimestamp = lastPlayedEvent.timestamp + lastPlayedEvent.data.positions[0]?.timeOffset;
 			if (baselineTime < (lastPlayedTimestamp || 0)) emitter.emit(ReplayerEvents.PlayBack);
 			const syncEvents = new Array();
-			for (const event of neededEvents) {
+			let scheduleStart = neededEvents.length;
+			for (let i = 0; i < neededEvents.length; i++) {
+				const event = neededEvents[i];
 				if (lastPlayedTimestamp && lastPlayedTimestamp < baselineTime && (event.timestamp <= lastPlayedTimestamp || event === lastPlayedEvent)) continue;
+				if (isStallMarker(event)) {
+					scheduleStart = i;
+					break;
+				}
 				if (event.timestamp < baselineTime) syncEvents.push(event);
 				else {
-					const castFn = getCastFn(event, false);
-					timer.addAction({
-						doAction: () => {
-							castFn();
-						},
-						delay: event.delay
-					});
+					scheduleStart = i;
+					break;
 				}
 			}
 			applyEventsSynchronously(syncEvents);
+			scheduleEvents(ctx, neededEvents.slice(scheduleStart));
 			emitter.emit(ReplayerEvents.Flush);
 			timer.start();
 		},
@@ -13844,41 +13666,9 @@ function createPlayerService(context, { getCastFn, applyEventsSynchronously, emi
 			ctx.timer.start();
 			if (event.type === "TO_LIVE" && event.payload.baselineTime) return event.payload.baselineTime;
 			return Date.now();
-		} }),
-		addEvent: o((ctx, machineEvent) => {
-			const { baselineTime, timer, events } = ctx;
-			if (machineEvent.type === "ADD_EVENT") {
-				const { event } = machineEvent.payload;
-				addDelay(event, baselineTime);
-				let end = events.length - 1;
-				if (!events[end] || events[end].timestamp <= event.timestamp) events.push(event);
-				else {
-					let insertionIndex = -1;
-					let start = 0;
-					while (start <= end) {
-						const mid = Math.floor((start + end) / 2);
-						if (events[mid].timestamp <= event.timestamp) start = mid + 1;
-						else end = mid - 1;
-					}
-					if (insertionIndex === -1) insertionIndex = start;
-					events.splice(insertionIndex, 0, event);
-				}
-				const isSync = event.timestamp < baselineTime;
-				const castFn = getCastFn(event, isSync);
-				if (isSync) castFn();
-				else if (timer.isActive()) timer.addAction({
-					doAction: () => {
-						castFn();
-					},
-					delay: event.delay
-				});
-			}
-			return {
-				...ctx,
-				events
-			};
-		})
+		} })
 	} }));
+	return service;
 }
 function createSpeedService(context) {
 	return v(s({
@@ -13917,7 +13707,11 @@ function createSpeedService(context) {
 		}
 	} }));
 }
-var rules = (blockClass) => [`.${blockClass} { background: currentColor }`, "noscript { display: none !important; }"];
+var rules = (blockClass) => [
+	`.${blockClass} { background: currentColor }`,
+	"noscript { display: none !important; }",
+	"html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }"
+];
 var webGLVarMap = /* @__PURE__ */ new Map();
 function variableListFor(ctx, ctor) {
 	let contextMap = webGLVarMap.get(ctx);
@@ -14296,7 +14090,7 @@ var Replayer = class {
 	imageMap = /* @__PURE__ */ new Map();
 	canvasEventMap = /* @__PURE__ */ new Map();
 	mirror = createMirror$2();
-	styleMirror = new StyleSheetMirror();
+	styleSheetMap = /* @__PURE__ */ new Map();
 	mediaManager;
 	firstFullSnapshot = null;
 	newDocumentQueue = [];
@@ -14307,6 +14101,10 @@ var Replayer = class {
 	lastSelectionData = null;
 	constructedStyleMutations = [];
 	adoptedStyleSheets = [];
+	stallControllers = [];
+	stallTimeOffset = null;
+	stallResumePlay = false;
+	addEventEmitThrottle = 0;
 	constructor(events, config) {
 		if (!config?.liveMode && events.length < 2) throw new Error("Replayer need at least 2 events.");
 		const defaultConfig = {
@@ -14409,15 +14207,17 @@ var Replayer = class {
 		this.emitter.on(ReplayerEvents.PlayBack, () => {
 			this.firstFullSnapshot = null;
 			this.mirror.reset();
-			this.styleMirror.reset();
+			this.styleSheetMap.clear();
 			this.mediaManager.reset();
 		});
-		const timer = new Timer([], { speed: this.config.speed });
+		const timer = new Timer([], {
+			speed: this.config.speed,
+			onExhausted: this.onTimerExhausted
+		});
+		const unpackFn = config && config.unpackFn;
+		const initialEvents = (unpackFn ? events.map((e) => unpackFn(e)) : events).sort((a1, a2) => a1.timestamp - a2.timestamp);
 		this.service = createPlayerService({
-			events: events.map((e) => {
-				if (config && config.unpackFn) return config.unpackFn(e);
-				return e;
-			}).sort((a1, a2) => a1.timestamp - a2.timestamp),
+			events: initialEvents,
 			timer,
 			timeOffset: 0,
 			baselineTime: 0,
@@ -14425,7 +14225,8 @@ var Replayer = class {
 		}, {
 			getCastFn: this.getCastFn,
 			applyEventsSynchronously: this.applyEventsSynchronously,
-			emitter: this.emitter
+			emitter: this.emitter,
+			isStallMarker: (event) => this.stallControllers.some((sc) => sc.isStallMarker(event))
 		});
 		this.service.start();
 		this.service.subscribe((state) => {
@@ -14446,6 +14247,7 @@ var Replayer = class {
 			emitter: this.emitter,
 			getCurrentTime: this.getCurrentTime.bind(this)
 		});
+		for (const event of initialEvents) this.registerEvent(event);
 		const firstMeta = this.service.state.context.events.find((e) => e.type === EventType.Meta);
 		const firstFullsnapshot = this.service.state.context.events.find((e) => e.type === EventType.FullSnapshot);
 		if (firstMeta) {
@@ -14463,7 +14265,6 @@ var Replayer = class {
 			this.rebuildFullSnapshot(firstFullsnapshot);
 			this.iframe.contentWindow?.scrollTo(firstFullsnapshot.data.initialOffset);
 		}, 1);
-		if (this.service.state.context.events.find(indicatesTouchDevice)) this.mouse.classList.add("touch-device");
 	}
 	on(event, handler) {
 		this.emitter.on(event, handler);
@@ -14498,6 +14299,10 @@ var Replayer = class {
 			}
 		}
 	}
+	addStallController(stallController) {
+		this.stallControllers.push(stallController);
+		this.service.state.context.events.forEach((e) => stallController.registerEvent(e));
+	}
 	getMetaData() {
 		const firstEvent = this.service.state.context.events[0];
 		const lastEvent = this.service.state.context.events[this.service.state.context.events.length - 1];
@@ -14507,15 +14312,45 @@ var Replayer = class {
 			totalTime: lastEvent.timestamp - firstEvent.timestamp
 		};
 	}
-	/**
-	* Get the actual time offset the player is at now compared to the first event.
-	*/
-	getCurrentTime() {
-		if (this.config.liveMode) this.timer.updateLiveTime();
-		return this.timer.timeOffset + this.getTimeOffset();
+	get events() {
+		return this.service.state.context.events;
+	}
+	isPlaying() {
+		return this.service.state.matches("playing") || this.service.state.matches("stalled") && this.stallResumePlay;
+	}
+	isPaused() {
+		return this.service.state.matches("paused") || this.service.state.matches("stalled") && !this.stallResumePlay;
+	}
+	isStalled() {
+		return this.service.state.matches("stalled");
+	}
+	stall(timeOffset) {
+		if (timeOffset !== void 0) this.stallTimeOffset = timeOffset;
+		this.service.send({ type: "STALL" });
+	}
+	clearStall() {
+		if (!this.isStalled()) return;
+		if (this.isPlaying()) this.play();
+		else this.pause();
+	}
+	abortStall() {
+		this.stallTimeOffset = null;
+		this.service.send({ type: "PAUSE" });
 	}
 	/**
-	* Get the time offset the player is at now compared to the first event, but without regard for the timer.
+	* Get the time offset the player is at now compared to the first event.
+	* If stalled, report the time at which the player will resume at (not
+	* how much of the replay has been rendered)
+	*/
+	getCurrentTime() {
+		if (this.stallTimeOffset !== null) return this.stallTimeOffset;
+		if (this.config.liveMode) this.timer.updateLiveTime();
+		return this.getTimeOffset() + this.timer.timeOffset;
+	}
+	/**
+	* @deprecated the offset at which playback last (re)started i.e.
+	* an internal detail of playhead computation.
+	* use getCurrentTime() for the playhead.
 	*/
 	getTimeOffset() {
 		const { baselineTime, events } = this.service.state.context;
@@ -14525,31 +14360,35 @@ var Replayer = class {
 		return this.mirror;
 	}
 	/**
-	* This API was designed to be used as play at any time offset.
-	* Since we minimized the data collected from recorder, we do not
-	* have the ability of undo an event.
-	* So the implementation of play at any time offset will always iterate
-	* all of the events, cast event before the offset synchronously
-	* and cast event after the offset asynchronously with timer.
-	* @param timeOffset - number
+	* Play the recording from the start (no argument) or from a specific
+	* millisecond offset onwards. Don't use absolute event timestamps.
+	* @param timeOffset - where to play from, in ms relative to the first
+	*   event; defaults to 0 or to the current position while stalled
 	*/
-	play(timeOffset = 0) {
-		if (this.service.state.matches("paused")) this.service.send({
+	play(timeOffset) {
+		timeOffset = timeOffset ?? (this.isStalled() ? this.getCurrentTime() : 0);
+		this.stallTimeOffset = null;
+		this.stallResumePlay = true;
+		if (this.stallControllers.some((sc) => sc.stallOnPlay(timeOffset))) return;
+		this.service.send({
 			type: "PLAY",
 			payload: { timeOffset }
 		});
-		else {
-			this.service.send({ type: "PAUSE" });
-			this.service.send({
-				type: "PLAY",
-				payload: { timeOffset }
-			});
-		}
 		this.iframe.contentDocument?.getElementsByTagName("html")[0]?.classList.remove("rrweb-paused");
 		this.emitter.emit(ReplayerEvents.Start);
 	}
+	/**
+	* Pause the recording where it is currently playing (no argument) or
+	* jump to a specific relative offset and pause there.
+	* @param timeOffset - offset to jump to and pause at, in ms relative to
+	*   the first event
+	*/
 	pause(timeOffset) {
-		if (timeOffset === void 0 && this.service.state.matches("playing")) this.service.send({ type: "PAUSE" });
+		if (timeOffset === void 0 && this.stallTimeOffset !== null) timeOffset = this.stallTimeOffset;
+		this.stallTimeOffset = null;
+		this.stallResumePlay = false;
+		if (typeof timeOffset === "number" && this.stallControllers.some((sc) => sc.stallOnPause(timeOffset))) return;
+		if (timeOffset === void 0 && (this.service.state.matches("playing") || this.service.state.matches("stalled"))) this.service.send({ type: "PAUSE" });
 		if (typeof timeOffset === "number") {
 			this.play(timeOffset);
 			this.service.send({ type: "PAUSE" });
@@ -14568,8 +14407,9 @@ var Replayer = class {
 	*/
 	destroy() {
 		this.pause();
+		cancelAnimationFrame(this.addEventEmitThrottle);
 		this.mirror.reset();
-		this.styleMirror.reset();
+		this.styleSheetMap.clear();
 		this.mediaManager.reset();
 		this.config.root.removeChild(this.wrapper);
 		this.emitter.emit(ReplayerEvents.Destroy);
@@ -14580,14 +14420,54 @@ var Replayer = class {
 			payload: { baselineTime }
 		});
 	}
+	/**
+	* add a single event in a live context
+	* will be immediately applied (or scheduled)
+	*/
 	addEvent(rawEvent) {
 		const event = this.config.unpackFn ? this.config.unpackFn(rawEvent) : rawEvent;
-		if (indicatesTouchDevice(event)) this.mouse.classList.add("touch-device");
-		Promise.resolve().then(() => this.service.send({
-			type: "ADD_EVENT",
-			payload: { event }
-		}));
+		const events = this.service.state.context.events;
+		const lastIndex = events.length - 1;
+		let nextEvent = null;
+		if (!events[lastIndex] || events[lastIndex].timestamp <= event.timestamp) events.push(event);
+		else {
+			const injectIndex = findEventIndex(events, event.timestamp + 1);
+			events.splice(injectIndex, 0, event);
+			nextEvent = events[injectIndex + 1];
+		}
+		this.registerEvent(event);
+		const { baselineTime, timer } = this.service.state.context;
+		const playheadTimestamp = events[0].timestamp + this.getCurrentTime();
+		if (this.isStalled()) {} else if (event.timestamp < playheadTimestamp) {
+			if (nextEvent && nextEvent.timestamp < playheadTimestamp) this.debug("Event received out of order", event, "after", nextEvent);
+			else this.getCastFn(event, true)();
+		} else if (timer.isActive()) {
+			addDelay(event, baselineTime);
+			timer.addAction({
+				doAction: this.getCastFn(event, false),
+				delay: event.delay
+			});
+		}
+		cancelAnimationFrame(this.addEventEmitThrottle);
+		this.addEventEmitThrottle = requestAnimationFrame(() => {
+			this.emitter.emit(ReplayerEvents.EventsUpdated);
+		});
 	}
+	registerEvent(event) {
+		if (indicatesTouchDevice(event)) this.mouse.classList.add("touch-device");
+		this.stallControllers.forEach((sc) => sc.registerEvent(event));
+	}
+	onTimerExhausted = () => {
+		if (this.config.liveMode) return;
+		if (!this.service.state.matches("playing")) return;
+		setTimeout(() => {
+			if (this.timer.hasUpcomingActions()) return;
+			if (!this.service.state.matches("playing")) return;
+			this.service.send("END");
+			this.backToNormal();
+			this.emitter.emit(ReplayerEvents.Finish);
+		}, 50);
+	};
 	enableInteract() {
 		this.iframe.setAttribute("scrolling", "auto");
 		this.iframe.style.pointerEvents = "auto";
@@ -14627,10 +14507,7 @@ var Replayer = class {
 		}
 		this.iframe.style.display = "none";
 		this.disableInteract();
-		if (this.iframe.contentWindow && this.iframe.contentDocument) {
-			polyfill(this.iframe.contentWindow, this.iframe.contentDocument);
-			polyfill$1(this.iframe.contentWindow);
-		}
+		if (this.iframe.contentWindow) polyfill(this.iframe.contentWindow);
 	}
 	handleResize = (dimension) => {
 		this.iframe.style.display = "inherit";
@@ -14686,7 +14563,7 @@ var Replayer = class {
 						}
 					} else this.firstFullSnapshot = true;
 					this.mediaManager.reset();
-					this.styleMirror.reset();
+					this.styleSheetMap.clear();
 					this.rebuildFullSnapshot(event, isSync);
 					this.iframe.contentWindow?.scrollTo(event.data.initialOffset);
 				};
@@ -14725,18 +14602,6 @@ var Replayer = class {
 				type: "CAST_EVENT",
 				payload: { event }
 			});
-			const lastIndex = this.service.state.context.events.length - 1;
-			if (!this.config.liveMode && event === this.service.state.context.events[lastIndex]) {
-				const finish = () => {
-					if (lastIndex < this.service.state.context.events.length - 1) return;
-					this.backToNormal();
-					this.service.send("END");
-					this.emitter.emit(ReplayerEvents.Finish);
-				};
-				let finishBuffer = 50;
-				if (event.type === EventType.IncrementalSnapshot && event.data.source === IncrementalSource.MouseMove && event.data.positions.length) finishBuffer += Math.max(0, -event.data.positions[0].timeOffset);
-				setTimeout(finish, finishBuffer);
-			}
 			this.emitter.emit(ReplayerEvents.EventCast, event);
 		};
 		return wrappedCastFn;
@@ -14818,7 +14683,7 @@ var Replayer = class {
 			if (builtNode.nodeName === "DIALOG") collectedDialogs.add(builtNode);
 			this.collectIframeAndAttachDocument(collectedIframes, builtNode);
 			const sn = mirror.getMeta(builtNode);
-			if (sn?.type === NodeType.Element && sn?.tagName.toUpperCase() === "HTML") {
+			if (sn?.type === NodeType$2.Element && sn?.tagName.toUpperCase() === "HTML") {
 				const { documentElement, head } = iframeEl.contentDocument;
 				this.insertStyleRules(documentElement, head);
 			}
@@ -15148,14 +15013,13 @@ var Replayer = class {
 			}
 		}
 		const mirror = this.usingVirtualDom ? this.virtualDom.mirror : this.mirror;
-		d.removes = d.removes.filter((mutation) => {
+		d.removes.filter((mutation) => {
 			if (!mirror.getNode(mutation.id)) {
 				this.warnNodeNotFound(d, mutation.id);
 				return false;
 			}
 			return true;
-		});
-		d.removes.forEach((mutation) => {
+		}).forEach((mutation) => {
 			const target = mirror.getNode(mutation.id);
 			if (!target) return;
 			let parent = mirror.getNode(mutation.parentId);
@@ -15186,7 +15050,7 @@ var Replayer = class {
 			if (!this.iframe.contentDocument) return this.warn("Looks like your replayer has been destroyed.");
 			let parent = mirror.getNode(mutation.parentId);
 			if (!parent) {
-				if (mutation.node.type === NodeType.Document) return this.newDocumentQueue.push(mutation);
+				if (mutation.node.type === NodeType$2.Document) return this.newDocumentQueue.push(mutation);
 				return legacy_queue.push(mutation);
 			}
 			if (mutation.node.isShadow) {
@@ -15234,7 +15098,7 @@ var Replayer = class {
 				return;
 			}
 			const parentSn = mirror.getMeta(parent);
-			if (parentSn && parentSn.type === NodeType.Element && mutation.node.type === NodeType.Text) {
+			if (parentSn && parentSn.type === NodeType$2.Element && mutation.node.type === NodeType$2.Text) {
 				const prospectiveSiblings = Array.isArray(parent.childNodes) ? parent.childNodes : Array.from(parent.childNodes);
 				if (parentSn.tagName === "textarea") {
 					for (const c of prospectiveSiblings) if (c.nodeType === parent.TEXT_NODE) parent.removeChild(c);
@@ -15248,7 +15112,7 @@ var Replayer = class {
 						parent.removeChild(cssText);
 					}
 				}
-			} else if (parentSn?.type === NodeType.Document) {
+			} else if (parentSn?.type === NodeType$2.Document) {
 				/**
 				* Sometimes the document object is changed or reopened and the MutationObserver is disconnected, so the removal of child elements can't be detected and recorded.
 				* After the change of document, we may get another mutation which adds a new doctype or a HTML element, while the old one still exists in the dom.
@@ -15259,7 +15123,7 @@ var Replayer = class {
 				* To detect the exist of the old doctype before adding a new doctype.
 				* We need to remove the old doctype before adding the new one. Otherwise, code will throw "mutation Failed to execute 'insertBefore' on 'Node': Only one doctype on document allowed".
 				*/
-				if (mutation.node.type === NodeType.DocumentType && parentDoc.childNodes[0]?.nodeType === Node.DOCUMENT_TYPE_NODE) parentDoc.removeChild(parentDoc.childNodes[0]);
+				if (mutation.node.type === NodeType$2.DocumentType && parentDoc.childNodes[0]?.nodeType === Node.DOCUMENT_TYPE_NODE) parentDoc.removeChild(parentDoc.childNodes[0]);
 				/**
 				* To detect the exist of the old HTML element before adding a new HTML element.
 				* The reason is similar to the above. One document only allows exactly one DocType and one HTML Element.
@@ -15330,6 +15194,7 @@ var Replayer = class {
 				return this.warnNodeNotFound(d, mutation.id);
 			}
 			for (const attributeName in mutation.attributes) if (typeof attributeName === "string") {
+				if (attributeName === "autocomplete" && (target.nodeName === "INPUT" || target.nodeName === "TEXTAREA")) continue;
 				const value = mutation.attributes[attributeName];
 				if (value === null) {
 					target.removeAttribute(attributeName);
@@ -15400,7 +15265,7 @@ var Replayer = class {
 			left: d.x,
 			behavior: isSync ? "auto" : "smooth"
 		});
-		else if (sn?.type === NodeType.Document) target.defaultView?.scrollTo({
+		else if (sn?.type === NodeType$2.Document) target.defaultView?.scrollTo({
 			top: d.y,
 			left: d.x,
 			behavior: isSync ? "auto" : "smooth"
@@ -15444,7 +15309,7 @@ var Replayer = class {
 	}
 	applyStyleSheetMutation(data) {
 		let styleSheet = null;
-		if (data.styleId) styleSheet = this.styleMirror.getStyle(data.styleId);
+		if (data.styleId) styleSheet = this.styleSheetMap.get(data.styleId) ?? null;
 		else if (data.id) styleSheet = this.mirror.getNode(data.id)?.sheet || null;
 		if (!styleSheet) return;
 		if (data.source === IncrementalSource.StyleSheetRule) this.applyStyleSheetRule(data, styleSheet);
@@ -15513,7 +15378,7 @@ var Replayer = class {
 			if (!hostWindow) return;
 			try {
 				newStyleSheet = new hostWindow.CSSStyleSheet();
-				this.styleMirror.add(newStyleSheet, style.styleId);
+				this.styleSheetMap.set(style.styleId, newStyleSheet);
 				this.applyStyleSheetRule({
 					source: IncrementalSource.StyleSheetRule,
 					adds: style.rules
@@ -15523,7 +15388,7 @@ var Replayer = class {
 		const MAX_RETRY_TIME = 10;
 		let count = 0;
 		const adoptStyleSheets = (targetHost, styleIds) => {
-			const stylesToAdopt = styleIds.map((styleId) => this.styleMirror.getStyle(styleId)).filter((style) => style !== null);
+			const stylesToAdopt = styleIds.map((styleId) => this.styleSheetMap.get(styleId) ?? null).filter((style) => style !== null);
 			if (hasShadowRoot(targetHost)) targetHost.shadowRoot.adoptedStyleSheets = stylesToAdopt;
 			else if (targetHost.nodeName === "#document") targetHost.adoptedStyleSheets = stylesToAdopt;
 			/**
