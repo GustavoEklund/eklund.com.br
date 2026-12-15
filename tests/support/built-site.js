@@ -25,6 +25,9 @@ export class BuiltSite {
         '--outDir',
         folder,
         '--emptyOutDir',
+        // Vite+ refuses a second build of the same project while one runs, and the build tests run side by side, each
+        // into a folder of its own.
+        '--bypass-lock',
       ],
       { cwd: PROJECT, encoding: 'utf8' },
     );
