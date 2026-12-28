@@ -278,8 +278,8 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.5)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.6.1)(terser@5.51.4)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(happy-dom@21.0.4)(jiti@2.6.1)(terser@5.51.4)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1)
       vnu-jar:
-        specifier: ^26.11.28
-        version: 26.11.28
+        specifier: ^26.12.22
+        version: 26.12.22
       wrangler:
         specifier: ^4.171.1
         version: 4.171.1(@types/node@26.6.5)(vitest@5.1.2)
@@ -3864,8 +3864,8 @@ packages:
       jsdom:
         optional: true
 
-  vnu-jar@26.11.28:
-    resolution: {integrity: sha512-Y45W9C1/HXmfPIxBEh2fY+H5sJMUmwrF5qFxB2AzFTWO8Nj1mOy4lBT8zcB2WpeUvJolQoXGexsgi//n+benPA==}
+  vnu-jar@26.12.22:
+    resolution: {integrity: sha512-2wQDd2KJux5itvgwh+f1uND8lwLHFhfOgLL8TrXzgKxr4erSnTvJoijp+TyWm2pjcd1zofj4vHaFmjQEcW256Q==}
     engines: {node: '>=18'}
     hasBin: true
 
@@ -7399,7 +7399,7 @@ snapshots:
       - vue-tsc
       - yaml
 
-  vnu-jar@26.11.28: {}
+  vnu-jar@26.12.22: {}
 
   vscode-languageserver-textdocument@1.0.16: {}
 
